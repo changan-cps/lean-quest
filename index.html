@@ -1356,6 +1356,7 @@ const avPic=(v,cls)=>{const i=+String(v).slice(1),n=Math.floor(i/40),k=i%40;retu
 // a phone still on an old page sends no character: give it a fixed picture from its name, so nobody is shown without one
 const avAuto=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))>>>0;return "mf"[h%2]+((h>>>1)%60)};
 const avOf=r=>avOk(r.av)?avPic(r.av):PARTY.avatar(r.name);
+const PID=lsGet("lq-pid","")||(()=>{const v=rid()+rid();lsSet("lq-pid",v);return v})();
 ME.av=avOk(lsGet("lq-avatar",""))?lsGet("lq-avatar",""):"";
 const ptsFor=(ms,T)=>Math.round(1000*(1-0.5*Math.min(Math.max(+ms||0,0),T)/T));
 
@@ -1367,19 +1368,20 @@ function board(){
     const a=(pr.a&&typeof pr.a==="object")?pr.a:{};let s=0,c=0,last=null;
     Object.keys(keys).forEach(i=>{const x=a[i];const ok=Array.isArray(x)&&sameAns(x[0],keys[i]);const pts=ok?ptsFor(x[1],T):0;s+=pts;if(ok)c++;if(+i===LIVE.idx)last=pts});
     const cur=a[LIVE.idx];
-    rows.push({peer:p.peer,name:String(pr.n).slice(0,24),av:avOk(pr.av)?pr.av:avAuto(pr.n),score:s,correct:c,last,me:p.isMe&&p.sameTab,answered:Array.isArray(cur),pick:Array.isArray(cur)?cur[0]:null});
+    rows.push({peer:p.peer,name:String(pr.n).slice(0,24),av:avOk(pr.av)?pr.av:avAuto(pr.n),off:!!pr.off,score:s,correct:c,last,me:p.isMe&&p.sameTab,answered:Array.isArray(cur),pick:Array.isArray(cur)?cur[0]:null});
   });
   return rows.sort((x,y)=>y.score-x.score||x.name.localeCompare(y.name));
 }
 // ---- keep every player's answers (even after they disconnect) for the Excel export ----
 let LIVE_SEEN={},LIVE_SEEN_G=null;
 function rememberPlayers(){if(!LIVE||!LIVE.gameId)return;if(LIVE_SEEN_G!==LIVE.gameId){LIVE_SEEN={};LIVE_SEEN_G=LIVE.gameId}
-  PEERS.forEach(p=>{const pr=p.presence||{};if(pr.g!==LIVE.gameId||!pr.n)return;const prev=LIVE_SEEN[p.peer]||{a:{}};LIVE_SEEN[p.peer]={name:String(pr.n).slice(0,24),emp:String(pr.e||"").slice(0,12),team:String(pr.tm||"").slice(0,20),a:Object.assign({},prev.a,(pr.a&&typeof pr.a==="object")?pr.a:{})}})}
+  if(LIVE.status==="lobby")return; // someone who leaves before the game starts is not a player
+  PEERS.forEach(p=>{const pr=p.presence||{};if(pr.g!==LIVE.gameId||!pr.n)return;const key=pr.pid||p.peer,prev=LIVE_SEEN[key]||{a:{}};LIVE_SEEN[key]={name:String(pr.n).slice(0,24),emp:String(pr.e||"").slice(0,12),team:String(pr.tm||"").slice(0,20),a:Object.assign({},prev.a,(pr.a&&typeof pr.a==="object")?pr.a:{})}})}
 function loadXLSX(){return new Promise((ok,bad)=>{if(window.XLSX)return ok(window.XLSX);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=()=>ok(window.XLSX);sc.onerror=()=>bad(new Error("load"));document.head.appendChild(sc)})}
 // results of every finished game are kept on the facilitator's computer for a whole-day Excel
 function saveDayResult(){if(!LIVE||!LIVE.qs||!LIVE.gameId)return;rememberPlayers();const T=(LIVE.T||20)*1000,keys=LIVE.keys||{};
   const players=Object.values(LIVE_SEEN).map(pl=>{let score=0,right=0;LIVE.qs.forEach((q,i)=>{const x=pl.a[i];if(Array.isArray(x)&&keys[i]!=null&&sameAns(x[0],keys[i])){score+=ptsFor(x[1],T);right++}});return {name:pl.name,emp:pl.emp||"",team:pl.team||"",score,right}});
-  const day=lsGet("lq-day-results",[]).filter(g=>g.id!==LIVE.gameId);day.push({id:LIVE.gameId,title:LIVE.title||"Live Quiz",when:Date.now(),n:LIVE.qs.length,players});lsSet("lq-day-results",day);if(window.CLOUD)CLOUD.postLive(LIVE.gameId,LIVE.title||"Live Quiz",players)}
+  const day=lsGet("lq-day-results",[]).filter(g=>g.id!==LIVE.gameId);day.push({id:LIVE.gameId,title:LIVE.title||"Live Quiz",when:Date.now(),n:LIVE.qs.length,players});lsSet("lq-day-results",day);const sent=lsGet("lq-live-sent",[]);if(window.CLOUD&&players.length&&!sent.includes(LIVE.gameId)){lsSet("lq-live-sent",sent.concat(LIVE.gameId).slice(-50));CLOUD.postLive(LIVE.gameId,LIVE.title||"Live Quiz",players)}}
 async function exportDay(btn){const day=lsGet("lq-day-results",[]);if(!day.length){if(btn)btn.textContent="ยังไม่มีผลเกมที่จบแล้ว";return}
   const old=btn?btn.textContent:"";try{const X=await loadXLSX();const names=[...new Set(day.flatMap(g=>g.players.map(p=>p.name.trim())))];
     const head=["ชื่อผู้เล่น"].concat(day.map(g=>g.title)).concat(["คะแนนรวม","ตอบถูกรวม","จำนวนข้อรวม","% ถูก"]);
@@ -1576,7 +1578,7 @@ function podiumHtml(rows){
 }
 const UPD={
   "h-lobby":()=>{const rows=board();$("lvCount").textContent=rows.length;$("lvPlayers").innerHTML=rows.length?rows.map(r=>avOk(r.av)?`<span class="pchip" data-av="1">${avPic(r.av)}${esc(r.name)}</span>`:`<span class="pchip">${esc(r.name)}</span>`).join(""):`<span class="label">ยังไม่มีผู้เล่น</span>`},
-  "h-q":()=>{const rows=board(),done=rows.filter(r=>r.answered);$("lvAns").textContent=`ตอบแล้ว ${done.length}/${rows.length}`;
+  "h-q":()=>{const rows=board().filter(r=>r.answered||!r.off),done=rows.filter(r=>r.answered);$("lvAns").textContent=`ตอบแล้ว ${done.length}/${rows.length}`;
     if($("lvAnsN")){$("lvAnsN").textContent=done.length;$("lvAnsT").textContent=rows.length;
       const av=$("lvAnsAv"),have=new Set([...av.children].map(c=>c.dataset.p));
       done.filter(r=>!have.has(r.peer)).forEach(r=>{av.insertAdjacentHTML("beforeend",`<span class="ava" data-p="${esc(r.peer)}">${avOf(r)}<small>${esc(r.name)}</small></span>`);PARTY.SFX.blip()})}},
@@ -1628,7 +1630,7 @@ async function hostClose(){try{await CAP.db.doc("live/state").set({status:"idle"
 function joinGame(){
   if(!LIVE||!LIVE.gameId)return;
   if(ME.g!==LIVE.gameId){ME.g=LIVE.gameId;ME.ans=lsGet("lq-ans-"+LIVE.gameId,{})}
-  {const pf=lsGet("lq-sim-who",{});CAP.room.presence({g:ME.g,n:ME.name,av:ME.av||"",e:pf.emp||"",tm:pf.team||"",a:ME.ans}).catch(()=>{})}
+  {const pf=lsGet("lq-sim-who",{});CAP.room.presence({g:ME.g,n:ME.name,pid:PID,av:ME.av||"",e:pf.emp||"",tm:pf.team||"",a:ME.ans}).catch(()=>{})}
   renderLive(true);
 }
 let MSEL={g:null,i:-1,s:[]};
@@ -1653,13 +1655,13 @@ setInterval(()=>{
   if(el){el.textContent=Math.ceil(r);el.className="lq-timer"+(r/(LIVE.T||20)<=.25?" stop":r/(LIVE.T||20)<=.5?" warn":"");el.style.setProperty("--p",Math.max(0,r/(LIVE.T||20)))}
   if(window.PARTY)PARTY.tick(r);
   if(ROLE==="player"&&liveView.startsWith("p-q"))UPD["p-q"]();
-  if(ROLE==="host"&&CAP.canEdit){const rows=board();if(r<=0||(rows.length&&rows.every(x=>x.answered)))hostReveal()}
+  if(ROLE==="host"&&CAP.canEdit){const rows=board();if(r<=0||(rows.some(x=>x.answered)&&rows.every(x=>x.answered||x.off)))hostReveal()}
 },200);
 
 function onLiveState(){
   if(LIVE&&LIVE.status==="question"&&T0idx!==LIVE.gameId+":"+LIVE.idx){T0idx=LIVE.gameId+":"+LIVE.idx;T0=performance.now()}
   // keep my presence aligned with the current game
-  if(CAP.room&&LIVE&&LIVE.gameId&&ME.name&&ME.g&&ME.g!==LIVE.gameId){ME.g=LIVE.gameId;ME.ans=lsGet("lq-ans-"+LIVE.gameId,{});CAP.room.presence({g:ME.g,n:ME.name,av:ME.av||"",a:ME.ans}).catch(()=>{})}
+  if(CAP.room&&LIVE&&LIVE.gameId&&ME.name&&ME.g&&ME.g!==LIVE.gameId){ME.g=LIVE.gameId;ME.ans=lsGet("lq-ans-"+LIVE.gameId,{});CAP.room.presence({g:ME.g,n:ME.name,pid:PID,av:ME.av||"",a:ME.ans}).catch(()=>{})}
   const dot=document.querySelector('#tabs [data-tab="live"] .live-dot');if(dot)dot.hidden=!(LIVE&&LIVE.gameId&&LIVE.status!=="idle");
   renderLive();
 }
@@ -2018,7 +2020,9 @@ const CLOUD=(()=>{
   async function send(rows){if(!enabled())return false;try{const r=await fetch(url(),{method:"POST",body:JSON.stringify({rows})});const j=await r.json().catch(()=>null);return !!(j&&j.ok)}catch(e){return false}}
   async function flush(){const q=lsGet("lq-cloud-q",[]);if(!q.length||!enabled())return;if(await send(q))lsSet("lq-cloud-q",[])}
   function post(o){const w=who(),days=lsGet("lq-streak",{days:[]}).days.length;const row=Object.assign({ts:Date.now(),dev:dev(),emp:w.emp||"",name:w.name||"ผู้เล่น",team:w.team||"",days},o);const q=lsGet("lq-cloud-q",[]);q.push(row);lsSet("lq-cloud-q",q.slice(-200));flush()}
-  function postLive(gameId,title,players){if(!enabled())return;const rows=players.map(p=>({ts:Date.now(),dev:"live",emp:p.emp||"",name:p.name,team:p.team||"",game:"live",stage:0,score:p.score,title,gid:gameId}));send(rows)}
+  function postLive(gameId,title,players){if(!enabled())return;const rows=players.map(p=>({ts:Date.now(),dev:"live",emp:p.emp||"",name:p.name,team:p.team||"",game:"live",stage:0,score:p.score,title,gid:gameId}));
+    // sent once per game; tried again only when the network failed before the sheet could answer
+    const go=n=>fetch(url(),{method:"POST",body:JSON.stringify({rows})}).catch(()=>{if(n<3)setTimeout(()=>go(n+1),5000*n)});go(1)}
   async function board(force){if(!enabled())return null;if(!force&&cache&&Date.now()-cacheAt<30000)return cache;try{const r=await fetch(url()+(url().includes("?")?"&":"?")+"season=current&_="+Date.now());const j=await r.json();if(j&&j.rows){cache=j;cacheAt=Date.now();return j}}catch(e){}return cache}
   async function admin(pin,q){if(!enabled())return null;try{const r=await fetch(url()+(url().includes("?")?"&":"?")+"admin="+encodeURIComponent(pin)+"&"+(q||"")+"&_="+Date.now());return await r.json()}catch(e){return null}}
   async function bank(op){if(!enabled())return null;try{if(!op){const r=await fetch(url()+(url().includes("?")?"&":"?")+"bank=1&_="+Date.now());const j=await r.json();return j&&j.ok?j:null}
@@ -4249,12 +4253,16 @@ boot();
   const broadcast=msg=>conns.forEach(c=>{try{if(c.open)c.send(msg)}catch(e){}});
   const db={doc(path){return {path,
     get:async()=>snap(path),
-    set:async d=>{if(!isHost)throw {code:"invalid_argument"};store[path]=clone(d);notify(path);if(path==="live/state")broadcast({t:"state",d:store[path]})},
+    set:async d=>{if(!isHost)throw {code:"invalid_argument"};store[path]=clone(d);notify(path);if(path==="live/state"){broadcast({t:"state",d:store[path]});if(dropOff(p=>!inGame(p)))hostPeersChanged()}},
     update:async d=>{if(!isHost)throw {code:"invalid_argument"};store[path]=Object.assign({},store[path]||{},clone(d));notify(path);if(path==="live/state")broadcast({t:"state",d:store[path]})},
     onSnapshot(cb){(subs[path]=subs[path]||[]).push(cb);setTimeout(()=>cb(snap(path)),0);return()=>{subs[path]=(subs[path]||[]).filter(x=>x!==cb)}}}},
     collection(){return {onSnapshot(cb){setTimeout(()=>cb({docs:[]}),0);return()=>{}}}}};
   function buildList(entries){peersList=entries.map(([id,pres])=>({peer:id,presence:pres||{},isMe:id===myId,sameTab:id===myId,kind:"viewer",by:null,guest:false,updatedAt:Date.now()}));
     peerSubs.forEach(cb=>{try{cb({peers:peersList,joined:[],left:[],updated:[]})}catch(e){console.error(e)}})}
+  // A phone that leaves during a game keeps its place and score (off:1). It is dropped when it left the lobby,
+  // when the room moves to another game, or when the same phone (pid) comes back with a new connection.
+  const inGame=d=>{const L=store["live/state"];return !!(L&&L.gameId&&d&&d.g===L.gameId&&d.n&&L.status!=="lobby"&&L.status!=="idle")};
+  function dropOff(test){let ch=false;Object.keys(peersMap).forEach(k=>{const d=peersMap[k];if(d&&d.off&&test(d)){delete peersMap[k];ch=true}});return ch}
   function hostPeersChanged(){const e=Object.entries(peersMap);buildList(e);broadcast({t:"peers",l:e})}
   const room={presence:async p=>{Object.keys(p).forEach(k=>{if(p[k]===null)delete myPres[k];else myPres[k]=p[k]});
       if(isHost){peersMap[myId]=clone(myPres);hostPeersChanged()}else if(hostConn&&hostConn.open)hostConn.send({t:"pres",d:myPres})},
@@ -4281,8 +4289,9 @@ boot();
     peer.on("error",e=>{if(e.type==="unavailable-id"){peer.destroy();openHost()}else msg("เปิดห้องไม่สำเร็จ ("+e.type+")")});
     peer.on("connection",cn=>{conns.push(cn);
       cn.on("open",()=>{cn.send({t:"state",d:store["live/state"]||null});cn.send({t:"peers",l:Object.entries(peersMap)});setCount()});
-      cn.on("data",m=>{if(m&&m.t==="pres"&&m.d&&typeof m.d==="object"){peersMap[cn.peer]=m.d;hostPeersChanged()}});
-      const gone=()=>{conns=conns.filter(x=>x!==cn);delete peersMap[cn.peer];hostPeersChanged();setCount()};
+      cn.on("data",m=>{if(m&&m.t==="pres"&&m.d&&typeof m.d==="object"){delete m.d.off;peersMap[cn.peer]=m.d;if(m.d.pid)dropOff(d=>d.pid===m.d.pid);hostPeersChanged()}});
+      const gone=()=>{conns=conns.filter(x=>x!==cn);setCount();if(conns.some(x=>x.peer===cn.peer&&x.open))return;const d=peersMap[cn.peer];if(!d||d.off)return;
+        if(inGame(d)&&!(d.pid&&Object.entries(peersMap).some(([k,x])=>k!==cn.peer&&x&&x.pid===d.pid&&!x.off)))peersMap[cn.peer]=Object.assign({},d,{off:1});else delete peersMap[cn.peer];hostPeersChanged()};
       cn.on("close",gone);cn.on("error",gone)});
     peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}})}
   function joinRoom(c){if(typeof Peer==="undefined")return msg("โหลดระบบเชื่อมต่อไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต");
@@ -4350,6 +4359,9 @@ boot();
   };
   if(window.SIMHUB)setTimeout(()=>SIMHUB.open(),0);// hub may have opened before this script: join the center-screen room now
   setInterval(setCount,2000);
+  // tell the room at once when a player closes the page (otherwise it takes about 30 s to notice)
+  window.addEventListener("pagehide",()=>{if(!isHost&&hostConn){try{hostConn.close()}catch(e){}}});
+  window.addEventListener("pageshow",e=>{if(e.persisted&&!isHost&&hostConn&&!hostConn.open)connect()});
   window.addEventListener("beforeunload",e=>{if(isHost&&conns.length){e.preventDefault();e.returnValue=""}});
 })();
 
