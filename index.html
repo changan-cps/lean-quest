@@ -635,6 +635,27 @@ body.party[data-stage="h-end"] .end-h{font-size:clamp(34px,4vw,56px);text-align:
 @keyframes podIn{from{opacity:0;transform:translateY(40px) scale(.8)}}
 @keyframes crown{to{transform:translateY(-8px) rotate(-6deg)}}
 .board.rest{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));animation:pop .5s 4s both}
+/* winners' stage (Live Quiz): gold, silver and bronze steps under a spotlight */
+.podium.pz{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;gap:6px;margin:6px 0 18px;padding:46px 12px 0;border-radius:20px;overflow:hidden;color:#fff;border-bottom:10px solid #120a30;
+ background:radial-gradient(60% 75% at 50% 0,rgba(255,226,140,.42),transparent 70%),linear-gradient(180deg,#3a2480,#1f1250)}
+.podium.pz.n1{grid-template-columns:minmax(0,220px);justify-content:center}.podium.pz.n2{grid-template-columns:repeat(2,minmax(0,170px));justify-content:center}
+.podium.pz .pod{gap:0;--t:#f6c79d;--a:#e3a570;--b:#c07c45;--k:#2c1403}
+.podium.pz .p1{--t:#fff0b0;--a:#fbcf45;--b:#e2a30c;--k:#3d2a00}.podium.pz .p2{--t:#f7f9fd;--a:#d3dae6;--b:#a3aec1;--k:#1d2636}
+.podium.pz .av{position:relative;display:block;line-height:1}
+.podium.pz .av .cav{display:block;margin:0;font-size:clamp(34px,11vw,46px);box-shadow:0 0 0 4px var(--a),0 8px 18px rgba(0,0,0,.4)}.podium.pz .p1 .av .cav{font-size:clamp(40px,13.5vw,56px)}
+.podium.pz .crn{position:absolute;left:50%;top:-31px;width:46px;margin-left:-23px;z-index:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.podium.pz .nm{display:block;width:100%;margin:10px 0 20px;padding:0 2px;font-size:16px;line-height:1.5;color:#fff}
+.podium.pz .blk{position:relative;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:12px;color:var(--k);background:linear-gradient(180deg,var(--a),var(--b))}
+.podium.pz .blk::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:13px;background:var(--t);clip-path:polygon(9% 0,91% 0,100% 100%,0 100%)}
+.podium.pz .blk b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--t);box-shadow:inset 0 0 0 3px var(--b);font-family:var(--f-mono);font-size:24px;line-height:1}
+.podium.pz .blk .num{font-family:var(--f-mono);font-size:17px;font-weight:700;color:var(--k)}
+.podium.pz .p1 .blk{height:146px}.podium.pz .p2 .blk{height:114px}.podium.pz .p3 .blk{height:92px}
+.podium.pz.sp{gap:10px;padding:54px 32px 0;margin:6px 0 18px;grid-template-columns:repeat(3,minmax(0,250px));justify-content:center}
+.podium.pz.sp.n1{grid-template-columns:minmax(0,280px)}.podium.pz.sp.n2{max-width:none;grid-template-columns:repeat(2,minmax(0,250px))}
+.podium.pz.sp .av .cav{font-size:62px}.podium.pz.sp .p1 .av .cav{font-size:78px}.podium.pz.sp .crn{width:64px;margin-left:-32px;top:-43px}
+.podium.pz.sp .nm{font-size:clamp(20px,2vw,28px);margin:8px 0 22px}.podium.pz.sp .blk::before{height:18px}
+.podium.pz.sp .blk b{width:58px;height:58px;font-size:32px}.podium.pz.sp .blk .num{font-size:26px}
+.podium.pz.sp .p1 .blk{height:176px}.podium.pz.sp .p2 .blk{height:140px}.podium.pz.sp .p3 .blk{height:114px}
 @media (prefers-reduced-motion: reduce){.podium.sp .pod,.podium.sp .pod .blk,.qpips i.now,body.hurry::after,body.party[data-stage="h-lobby"] .bigcount{animation:none}}
 .mute-btn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px}
 @media (prefers-reduced-motion:reduce){body.party *{animation:none!important}}
@@ -1566,7 +1587,7 @@ function flipBoard(){const bd=document.querySelector("#lvBoard .sboard"),key=LIV
   rows.forEach((r,i)=>{const f=Math.min(+r.dataset.from,rows.length-1),d=tops[f]-tops[i];if(d){r.style.transition="none";r.style.transform=`translateY(${d}px)`;r.style.zIndex=d>0?2:1}});
   setTimeout(()=>rows.forEach(r=>{r.style.transition="transform .9s cubic-bezier(.2,.9,.3,1.15)";r.style.transform=""}),1100)}
 function stagePodium(rows){const top=rows.slice(0,3);if(!top.length)return "";const order=top.length===1?[0]:top.length===2?[1,0]:[1,0,2];
-  return `<div class="podium sp n${top.length}">${order.map(i=>`<div class="pod p${i+1}"><span class="av">${avOf(top[i])}</span><span class="nm">${i===0?"👑 ":""}${esc(top[i].name)}</span><span class="num">${top[i].score.toLocaleString()}</span><div class="blk">${i+1}</div></div>`).join("")}</div>`}
+  return podSteps(top,order,"sp")}
 function endStats(rows){if(!rows.length)return "";const n=LIVE.qs.length||1,avg=Math.round(rows.reduce((a,r)=>a+r.correct,0)/rows.length/n*100),best=rows.slice().sort((a,b)=>b.correct-a.correct)[0];
   return `<div class="rv-stats end"><div><b>${rows.length}</b><span>ผู้เล่น</span></div><div><b>${avg}%</b><span>ตอบถูกเฉลี่ยทั้งห้อง</span></div><div><b>🎯 ${esc(best.name)}</b><span>ตอบถูกมากที่สุด ${best.correct}/${n} ข้อ</span></div></div>`}
 function restBoard(rows){return `<div class="board rest">${rows.map((r,i)=>`<div class="brow"><span class="pos">${i+4}</span><span class="nm"${avOk(r.av)?' data-av="1"':""}>${avOk(r.av)?avPic(r.av):""}${esc(r.name)}</span><span></span><span class="sc">${r.score.toLocaleString()}</span></div>`).join("")}</div>`}
@@ -1575,10 +1596,12 @@ function tilesResult(withCounts,rows,myPick){
   rows.forEach(r=>{if(r.answered)(Array.isArray(r.pick)?r.pick:[r.pick]).forEach(p=>{if(cnt[p]!=null)cnt[p]++})});
   return lq.o.map((t,k)=>`<div class="tile t${k+1} ${hasAns(key,k)?"correct":"dim"} ${myPick!=null&&hasAns(myPick,k)?"picked":""}"><span class="k">${KEYS[k]}</span><span class="tt">${esc(t)}</span>${withCounts?`<span class="cnt">${cnt[k]}</span><span class="fill" style="--f:${(cnt[k]/Math.max(1,rows.filter(r=>r.answered).length)*100).toFixed(0)}%"></span>`:""}</div>`).join("");
 }
+const CROWN='<svg class="crn" viewBox="0 0 48 34" aria-hidden="true"><path d="M4 9l9 8L24 3l11 14 9-8-4 22H8z" fill="#ffd23f" stroke="#a86a00" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="23" r="3.2" fill="#e5383b"/><circle cx="14.5" cy="24" r="2.2" fill="#2f7de1"/><circle cx="33.5" cy="24" r="2.2" fill="#2f7de1"/></svg>';
+function podSteps(top,order,cls){return `<div class="podium pz n${top.length} ${cls}">${order.map(i=>`<div class="pod p${i+1}"><span class="av">${i===0?CROWN:""}${avOf(top[i])}</span><span class="nm">${esc(top[i].name)}</span><div class="blk"><b>${i+1}</b><span class="num">${top[i].score.toLocaleString()}</span></div></div>`).join("")}</div>`}
 function podiumHtml(rows){
   const top=rows.slice(0,3);if(!top.length)return "";
   const order=[1,0,2].filter(i=>top[i]);
-  return `<div class="podium">${order.map(i=>`<div class="pod p${i+1}">${avOk(top[i].av)?`<span class="av">${avPic(top[i].av)}</span>`:""}<span class="nm">${esc(top[i].name)}</span><span class="num">${top[i].score.toLocaleString()}</span><div class="blk">${i+1}</div></div>`).join("")}</div>`;
+  return podSteps(top,order,"");
 }
 const UPD={
   "h-lobby":()=>{const rows=board();$("lvCount").textContent=rows.length;$("lvPlayers").innerHTML=rows.length?rows.map(r=>avOk(r.av)?`<span class="pchip" data-av="1">${avPic(r.av)}${esc(r.name)}</span>`:`<span class="pchip">${esc(r.name)}</span>`).join(""):`<span class="label">ยังไม่มีผู้เล่น</span>`},
