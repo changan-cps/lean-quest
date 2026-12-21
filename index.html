@@ -623,9 +623,6 @@ body.party[data-stage="h-end"] .end-h{font-size:clamp(34px,4vw,56px);text-align:
 .av-g button{min-height:52px;border-radius:14px;border:2px solid #d5dcea;background:#fff;color:#1b222a;font:inherit;font-weight:700;cursor:pointer}
 .av-g button[aria-pressed="true"]{color:#fff;border-color:transparent}
 .av-g button[data-g="m"][aria-pressed="true"]{background:#1f62bd}.av-g button[data-g="f"][aria-pressed="true"]{background:#c9246a}
-.av-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.av-tabs button{min-height:44px;border-radius:12px;border:2px solid #d5dcea;background:#fff;color:#1b222a;font:inherit;font-size:14px;font-weight:600;padding:2px;cursor:pointer}
-.av-tabs button[aria-pressed="true"]{background:#1b222a;border-color:#1b222a;color:#fff}
 .av-none{width:58px;height:58px;margin:4px;border-radius:50%;border:2px dashed #9aa6bd;display:grid;place-items:center;font-weight:700;font-size:24px;color:#5a6785;flex:none}
 .av-join .msg{flex-basis:100%;margin:0;color:#b3261e;font-weight:600}.av-join .msg:empty{display:none}
 .av-join{flex-wrap:wrap;display:flex;align-items:center;gap:14px;position:sticky;bottom:12px;z-index:3;background:#fff;padding:8px 0;border-radius:14px}.av-join .btn{flex:1}.av-join .cav{font-size:34px;margin:4px}
@@ -1354,7 +1351,6 @@ function stopTimer(){}
 let LIVE=null,SECRET=null,PEERS=[],ROLE="player",liveView="",ME={name:lsGet("lq-name",""),g:null,ans:{}},T0=null,T0idx=-1,revealing=-1;
 // player character: "m0".."m153" / "f0".."f152". Pictures sit in sprites of 40: assets/avatars/<gender><n>.webp (first one has no number)
 const AV_N={m:154,f:153};
-const AV_CATS=[["ทั่วไป",0,60],["นานาชาติ",60,120],["หน้าเศร้า",120,134],["เซ็กซี่",134,999]];
 const avOk=v=>{const x=/^([mf])(0|[1-9]\d{0,2})$/.exec(String(v||""));return !!x&&+x[2]<AV_N[x[1]]};
 const avPic=(v,cls)=>{const i=+String(v).slice(1),n=Math.floor(i/40),k=i%40;return `<span class="cav g${v[0]}${cls?" "+cls:""}" style="background-image:url(assets/avatars/${v[0]}${n||""}.webp);background-position:${(k%8)/7*100}% ${Math.floor(k/8)/4*100}%" aria-hidden="true"></span>`};
 // a phone still on an old page sends no character: give it a fixed picture from its name, so nobody is shown without one
@@ -1511,20 +1507,22 @@ const SKEL={
   "p-r":()=>`<div class="card" style="display:grid;gap:14px"><div id="lvMe"></div><div id="lvTiles" class="tiles"></div>${(LIVE.ex||{})[LIVE.idx]?`<div class="feedback"><span>${esc(LIVE.ex[LIVE.idx])}</span></div>`:""}<h2 style="font-size:20px">อันดับ 5 อันดับแรก</h2><div id="lvBoard"></div></div>`,
   "p-end":()=>`<div class="card" style="display:grid;gap:14px"><div id="lvMe"></div><div id="lvPodium"></div><div id="lvBoard"></div></div>`
 };
-// character picker: gender first, then a group of pictures; joining needs a picture the player chose
+// character picker: gender first, then one long list to scroll (order = picture number, the glamour set is last);
+// joining needs a picture the player chose. Pictures load only when scrolled near, to save mobile data.
+let AV_IO=null;
 function avBind(){
   const prev=()=>{$("avPrev").innerHTML=avOk(ME.av)?avPic(ME.av):'<span class="av-none" aria-hidden="true">?</span>'};
   const press=(box,ok)=>box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",ok(b)));
-  const cat=(g,c)=>{const [,from,to]=AV_CATS[c];press($("avTabs"),b=>+b.dataset.c===c);
-    $("avGrid").innerHTML=Array.from({length:Math.min(to,AV_N[g])-from},(_,i)=>`<button type="button" data-v="${g}${from+i}" aria-label="ตัวละคร${g==="m"?"ชาย":"หญิง"} แบบที่ ${from+i+1}">${avPic(g+(from+i))}</button>`).join("");
-    $("avGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>{ME.av=b.dataset.v;lsSet("lq-avatar",ME.av);$("avMsg").textContent="";prev();press($("avGrid"),x=>x===b)});
-    press($("avGrid"),b=>b.dataset.v===ME.av)};
   const gender=g=>{press($("avG"),b=>b.dataset.g===g);if(!g)return;
     if(ME.av&&ME.av[0]!==g)ME.av="";$("avMsg").textContent="";
     const box=$("avBox");box.hidden=false;
-    box.innerHTML=`<span class="label">2. เลือกรูปตัวละคร (มี ${AV_N[g]} แบบ)</span><div class="av-tabs" id="avTabs" role="group" aria-label="หมวดรูป">${AV_CATS.map((c,i)=>`<button type="button" data-c="${i}">${c[0]}</button>`).join("")}</div><div class="av-grid" id="avGrid"></div>`;
-    $("avTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>cat(g,+b.dataset.c));
-    const n=ME.av?+ME.av.slice(1):0;cat(g,AV_CATS.findIndex(c=>n>=c[1]&&n<c[2]));prev()};
+    box.innerHTML=`<span class="label">2. เลือกรูปตัวละคร (เลื่อนดูได้ ${AV_N[g]} แบบ)</span><div class="av-grid" id="avGrid">${Array.from({length:AV_N[g]},(_,i)=>`<button type="button" data-v="${g}${i}" aria-label="ตัวละคร${g==="m"?"ชาย":"หญิง"} แบบที่ ${i+1}"></button>`).join("")}</div>`;
+    const grid=$("avGrid"),fill=b=>{if(!b.firstChild)b.innerHTML=avPic(b.dataset.v)};
+    if(AV_IO)AV_IO.disconnect();
+    if("IntersectionObserver" in window){AV_IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){fill(e.target);AV_IO.unobserve(e.target)}}),{rootMargin:"500px 0px"});grid.querySelectorAll("button").forEach(b=>AV_IO.observe(b))}
+    else grid.querySelectorAll("button").forEach(fill);
+    grid.querySelectorAll("button").forEach(b=>b.onclick=()=>{ME.av=b.dataset.v;lsSet("lq-avatar",ME.av);$("avMsg").textContent="";prev();press(grid,x=>x===b)});
+    press(grid,b=>b.dataset.v===ME.av);prev()};
   $("avG").querySelectorAll("button").forEach(b=>b.onclick=()=>gender(b.dataset.g));
   prev();gender(avOk(ME.av)?ME.av[0]:"");
 }
