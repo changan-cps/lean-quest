@@ -635,27 +635,45 @@ body.party[data-stage="h-end"] .end-h{font-size:clamp(34px,4vw,56px);text-align:
 @keyframes podIn{from{opacity:0;transform:translateY(40px) scale(.8)}}
 @keyframes crown{to{transform:translateY(-8px) rotate(-6deg)}}
 .board.rest{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));animation:pop .5s 4s both}
-/* winners' stage (Live Quiz): gold, silver and bronze steps under a spotlight */
-.podium.pz{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;gap:6px;margin:6px 0 18px;padding:46px 12px 0;border-radius:20px;overflow:hidden;color:#fff;border-bottom:10px solid #120a30;
- background:radial-gradient(60% 75% at 50% 0,rgba(255,226,140,.42),transparent 70%),linear-gradient(180deg,#3a2480,#1f1250)}
+/* winners' stage (Live Quiz): medals, name ribbons, laurel for the winner, score on gold / silver / bronze steps */
+.podium.pz{--f:clamp(36px,11.4vw,48px);--m:clamp(26px,7.8vw,32px);grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr);max-width:none;gap:0;margin:6px 0 18px;padding:44px 8px 0;border-radius:20px;overflow:hidden;color:#fff;border-bottom:8px solid #c9b6ff;
+ background:radial-gradient(3px 3px at 12% 18%,#fff,transparent),radial-gradient(2px 2px at 27% 9%,#ffe38a,transparent),radial-gradient(3px 3px at 88% 14%,#ffe38a,transparent),radial-gradient(2px 2px at 74% 7%,#fff,transparent),radial-gradient(2px 2px at 6% 42%,#ffe38a,transparent),radial-gradient(3px 3px at 95% 40%,#fff,transparent),radial-gradient(58% 80% at 50% 12%,rgba(255,214,102,.5),transparent 70%),linear-gradient(180deg,#2b2fa8,#5b2bc4 70%,#7a3fe0)}
 .podium.pz.n1{grid-template-columns:minmax(0,220px);justify-content:center}.podium.pz.n2{grid-template-columns:repeat(2,minmax(0,170px));justify-content:center}
-.podium.pz .pod{gap:0;--t:#f6c79d;--a:#e3a570;--b:#c07c45;--k:#2c1403}
-.podium.pz .p1{--t:#fff0b0;--a:#fbcf45;--b:#e2a30c;--k:#3d2a00}.podium.pz .p2{--t:#f7f9fd;--a:#d3dae6;--b:#a3aec1;--k:#1d2636}
+.podium.pz .pod{grid-template-columns:minmax(0,1fr);gap:0;--t:#ffe0c0;--a:#f8b77c;--b:#d98341;--k:#5a1533;--r:#3a2fc0;--r2:#261d8c;--mt:#ffd2a6;--mb:#c8702e;--mk:#5a2500}
+.podium.pz .p1{--t:#fff6c9;--a:#ffdc57;--b:#f0ab12;--k:#8b0f22;--r:#c2184b;--r2:#860d33;--mt:#ffe98a;--mb:#e69c00;--mk:#7a1500;--m2:1.12;z-index:1}.podium.pz .p2{--t:#fff;--a:#dfe5f3;--b:#a9b4cd;--k:#1b2065;--mt:#fff;--mb:#9aa7c0;--mk:#26305c}
 .podium.pz .av{position:relative;display:block;line-height:1}
-.podium.pz .av .cav{display:block;margin:0;font-size:clamp(34px,11vw,46px);box-shadow:0 0 0 4px var(--a),0 8px 18px rgba(0,0,0,.4)}.podium.pz .p1 .av .cav{font-size:clamp(40px,13.5vw,56px)}
-.podium.pz .crn{position:absolute;left:50%;top:-31px;width:46px;margin-left:-23px;z-index:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
-.podium.pz .nm{display:block;width:100%;margin:10px 0 20px;padding:0 2px;font-size:16px;line-height:1.5;color:#fff}
-.podium.pz .blk{position:relative;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:12px;color:var(--k);background:linear-gradient(180deg,var(--a),var(--b))}
-.podium.pz .blk::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:13px;background:var(--t);clip-path:polygon(9% 0,91% 0,100% 100%,0 100%)}
-.podium.pz .blk b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--t);box-shadow:inset 0 0 0 3px var(--b);font-family:var(--f-mono);font-size:24px;line-height:1}
-.podium.pz .blk .num{font-family:var(--f-mono);font-size:17px;font-weight:700;color:var(--k)}
-.podium.pz .p1 .blk{height:146px}.podium.pz .p2 .blk{height:114px}.podium.pz .p3 .blk{height:92px}
-.podium.pz.sp{gap:10px;padding:54px 32px 0;margin:6px 0 18px;grid-template-columns:repeat(3,minmax(0,250px));justify-content:center}
-.podium.pz.sp.n1{grid-template-columns:minmax(0,280px)}.podium.pz.sp.n2{max-width:none;grid-template-columns:repeat(2,minmax(0,250px))}
-.podium.pz.sp .av .cav{font-size:62px}.podium.pz.sp .p1 .av .cav{font-size:78px}.podium.pz.sp .crn{width:64px;margin-left:-32px;top:-43px}
-.podium.pz.sp .nm{font-size:clamp(20px,2vw,28px);margin:8px 0 22px}.podium.pz.sp .blk::before{height:18px}
-.podium.pz.sp .blk b{width:58px;height:58px;font-size:32px}.podium.pz.sp .blk .num{font-size:26px}
-.podium.pz.sp .p1 .blk{height:176px}.podium.pz.sp .p2 .blk{height:140px}.podium.pz.sp .p3 .blk{height:114px}
+.podium.pz .av .cav{display:block;margin:0;font-size:var(--f);box-shadow:0 0 0 4px var(--t),0 0 0 7px var(--b),0 8px 18px rgba(0,0,0,.35)}.podium.pz .p1 .av .cav{font-size:calc(var(--f)*1.16)}
+.podium.pz .lau{position:absolute;left:50%;top:50%;width:calc(var(--f)*2.95);height:calc(var(--f)*2.95);transform:translate(-50%,-52%);overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.podium.pz .med{position:absolute;z-index:3;left:calc(var(--m)*-.1);top:calc(var(--m)*-.36);width:var(--m);height:calc(var(--m)*1.35);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.podium.pz .p1 .med{width:calc(var(--m)*1.12);height:calc(var(--m)*1.51)}
+.podium.pz .rb{position:relative;z-index:2;display:block;width:94%;margin:-6px 0 9px}
+.podium.pz .nm{display:block;box-sizing:border-box;width:100%;margin:0;padding:3px 7px 3px calc(var(--m)*var(--m2,1) + 1px);border-radius:8px 16px 16px 8px;font-size:14px;font-weight:700;line-height:1.5;color:#fff;background:linear-gradient(180deg,var(--r),var(--r2));box-shadow:0 3px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+.podium.pz .blk{position:relative;border-radius:14px 14px 0 0;display:flex;justify-content:center;padding-top:12px;color:var(--k);background:linear-gradient(180deg,var(--t) 0,var(--a) 16px,var(--b));box-shadow:inset 0 3px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.55),0 0 16px rgba(20,10,60,.3)}
+.podium.pz .blk .num{font-family:inherit;font-size:clamp(17px,5.9vw,26px);font-weight:800;line-height:1.2;letter-spacing:-.01em;text-shadow:0 1px 0 rgba(255,255,255,.7)}.podium.pz .p1 .blk .num{font-size:clamp(19px,6.9vw,30px)}
+.podium.pz .p1 .blk{height:96px}.podium.pz .p2 .blk{height:70px}.podium.pz .p3 .blk{height:54px}
+.podium.pz.sp{--f:66px;--m:58px;padding:44px 24px 0;margin:6px 0 18px;grid-template-columns:minmax(0,290px) minmax(0,330px) minmax(0,290px);justify-content:center;border-bottom-width:10px}
+.podium.pz.sp.n1{grid-template-columns:minmax(0,330px)}.podium.pz.sp.n2{max-width:none;grid-template-columns:minmax(0,290px) minmax(0,330px)}
+.podium.pz.sp .rb{width:86%;margin:-8px 0 12px}.podium.pz.sp .nm{font-size:clamp(20px,2vw,27px);padding-right:16px;border-radius:12px 24px 24px 12px}
+.podium.pz.sp .blk{border-radius:22px 22px 0 0;padding-top:14px}.podium.pz.sp .blk .num{font-size:44px}.podium.pz.sp .p1 .blk .num{font-size:54px}
+.podium.pz.sp .p1 .blk{height:138px}.podium.pz.sp .p2 .blk{height:104px}.podium.pz.sp .p3 .blk{height:80px}
+/* ranking under the podium: medal rows for the top three, score in a pill */
+#lvPodium:not(:empty)~#lvBoard .board{gap:0;border-radius:16px;overflow:hidden;border:2px solid #cfc3f7}
+#lvPodium:not(:empty)~#lvBoard .board.rest{gap:1px;background:#fff;margin-bottom:16px}
+#lvPodium:not(:empty)~#lvBoard .brow{grid-template-columns:34px minmax(0,1fr) auto auto;border:0;border-radius:0;background:#fff;color:#1d1b4b;padding:9px 12px}
+#lvPodium:not(:empty)~#lvBoard .brow:nth-child(even){background:#f1edfd}
+#lvPodium:not(:empty)~#lvBoard .brow.bar::before{display:none}
+#lvPodium:not(:empty)~#lvBoard .brow.me{box-shadow:inset 5px 0 0 #2f5bea}
+#lvPodium:not(:empty)~#lvBoard .sc{min-width:0;padding:3px 11px;border-radius:99px;font-family:inherit;font-weight:700;font-size:17px}
+#lvPodium:not(:empty)~#lvBoard .pos{font-family:inherit;font-weight:700;text-align:center}
+#lvPodium:not(:empty)~#lvBoard .board:not(.rest) .brow:nth-child(1){background:linear-gradient(90deg,#ffe48a,#fff3c4)}
+#lvPodium:not(:empty)~#lvBoard .board:not(.rest) .brow:nth-child(2){background:linear-gradient(90deg,#d5e2fb,#edf3ff)}
+#lvPodium:not(:empty)~#lvBoard .board:not(.rest) .brow:nth-child(3){background:linear-gradient(90deg,#ffd9b8,#ffeedd)}
+#lvPodium:not(:empty)~#lvBoard .board:not(.rest) .brow:nth-child(-n+3) .pos{width:32px;height:32px;line-height:32px;border-radius:50%;background:linear-gradient(180deg,#ffe98a,#e69c00);color:#7a1500;box-shadow:0 0 0 2px #fff,0 2px 5px rgba(0,0,0,.25)}
+#lvPodium:not(:empty)~#lvBoard .board:not(.rest) .brow:nth-child(2) .pos{background:linear-gradient(180deg,#fff,#9aa7c0);color:#26305c}
+#lvPodium:not(:empty)~#lvBoard .board:not(.rest) .brow:nth-child(3) .pos{background:linear-gradient(180deg,#ffd2a6,#c8702e);color:#4a1d00}
+#lvPodium:not(:empty)~#lvBoard .board:not(.rest) .brow:nth-child(-n+3) .sc{color:#fff;background:#c2183b}
+#lvPodium:not(:empty)~#lvBoard .board:not(.rest) .brow:nth-child(2) .sc{background:#3a2fc0}
+#lvPodium:not(:empty)~#lvBoard .board:not(.rest) .brow:nth-child(3) .sc{background:#b8480f}
 @media (prefers-reduced-motion: reduce){.podium.sp .pod,.podium.sp .pod .blk,.qpips i.now,body.hurry::after,body.party[data-stage="h-lobby"] .bigcount{animation:none}}
 .mute-btn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px}
 @media (prefers-reduced-motion:reduce){body.party *{animation:none!important}}
@@ -1596,8 +1614,9 @@ function tilesResult(withCounts,rows,myPick){
   rows.forEach(r=>{if(r.answered)(Array.isArray(r.pick)?r.pick:[r.pick]).forEach(p=>{if(cnt[p]!=null)cnt[p]++})});
   return lq.o.map((t,k)=>`<div class="tile t${k+1} ${hasAns(key,k)?"correct":"dim"} ${myPick!=null&&hasAns(myPick,k)?"picked":""}"><span class="k">${KEYS[k]}</span><span class="tt">${esc(t)}</span>${withCounts?`<span class="cnt">${cnt[k]}</span><span class="fill" style="--f:${(cnt[k]/Math.max(1,rows.filter(r=>r.answered).length)*100).toFixed(0)}%"></span>`:""}</div>`).join("");
 }
-const CROWN='<svg class="crn" viewBox="0 0 48 34" aria-hidden="true"><path d="M4 9l9 8L24 3l11 14 9-8-4 22H8z" fill="#ffd23f" stroke="#a86a00" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="23" r="3.2" fill="#e5383b"/><circle cx="14.5" cy="24" r="2.2" fill="#2f7de1"/><circle cx="33.5" cy="24" r="2.2" fill="#2f7de1"/></svg>';
-function podSteps(top,order,cls){return `<div class="podium pz n${top.length} ${cls}">${order.map(i=>`<div class="pod p${i+1}"><span class="av">${i===0?CROWN:""}${avOf(top[i])}</span><span class="nm">${esc(top[i].name)}</span><div class="blk"><b>${i+1}</b><span class="num">${top[i].score.toLocaleString()}</span></div></div>`).join("")}</div>`}
+const LAUREL='<svg class="lau" viewBox="-60 -60 120 120" aria-hidden="true">'+[1,-1].map(d=>Array.from({length:9},(_,i)=>{const a=(150-i*14.5)*Math.PI/180,x=d*Math.sin(a)*51,y=-Math.cos(a)*51,r=d*(150-i*14.5)-90+d*90;return [16,-24].map(t=>`<ellipse rx="3.3" ry="7.6" fill="${t>0?"#ffd84d":"#ffc21a"}" stroke="#b97700" stroke-width=".7" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(r-90+(d>0?-90:-90)+t*d*1.6).toFixed(1)}) translate(${t>0?3:-3} 0)"/>`).join("")}).join("")).join("")+'</svg>';
+const medal=n=>`<svg class="med" viewBox="0 0 40 54" aria-hidden="true"><path d="M9 30L4 52l8-4 6 6 3-22zM31 30l5 22-8-4-6 6-3-22z" fill="${n===2?"#2f49d1":"#d6203a"}" stroke="#fff" stroke-width="1"/><circle cx="20" cy="20" r="19" style="fill:var(--mb)" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="20" r="14.5" style="fill:var(--mt)"/><text x="20" y="27.5" text-anchor="middle" font-size="22" font-weight="800" style="fill:var(--mk);font-family:inherit">${n}</text></svg>`;
+function podSteps(top,order,cls){return `<div class="podium pz n${top.length} ${cls}">${order.map(i=>`<div class="pod p${i+1}"><span class="av">${i===0?LAUREL:""}${avOf(top[i])}</span><span class="rb">${medal(i+1)}<span class="nm">${esc(top[i].name)}</span></span><div class="blk"><span class="num">${top[i].score.toLocaleString()}</span></div></div>`).join("")}</div>`}
 function podiumHtml(rows){
   const top=rows.slice(0,3);if(!top.length)return "";
   const order=[1,0,2].filter(i=>top[i]);
