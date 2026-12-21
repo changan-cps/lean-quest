@@ -1423,6 +1423,10 @@ function liveRemain(){
   if(ROLE==="host")return Math.max(0,T-(Date.now()-(LIVE.startedAt||Date.now()))/1000);
   return T0==null?T:Math.max(0,T-(performance.now()-T0)/1000);
 }
+// room bar on the host screen: the game being played, or before the room opens the set (or exam name) picked in the form
+function netTitle(){const e=$("netTitle");if(!e)return;const s=$("lvSrc"),o=s&&s.selectedOptions[0];
+  const t=s?(($("lvTitle")||{}).value||"").trim()||(o?o.text.replace(/ \(\d+ ข้อ\)/,""):""):(LIVE&&LIVE.title)||"";
+  const x=t?" · "+t:"";if(e.textContent!==x)e.textContent=x}
 function liveViewName(){
   if(!CAP.ready)return "wait";
   if(!CAP.db||!CAP.room)return "na";
@@ -1438,7 +1442,7 @@ function renderLive(force){
   $("roleSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===ROLE));
   const v=liveViewName();
   if(v!==liveView||force){liveView=v;$("liveBox").innerHTML=SKEL[v.replace(/-\d+$/,"")]();BIND[v.replace(/-\d+$/,"")]&&BIND[v.replace(/-\d+$/,"")]()}
-  const u=UPD[v.replace(/-\d+$/,"")];if(u)u();
+  const u=UPD[v.replace(/-\d+$/,"")];if(u)u();netTitle();
   if(window.PARTY)PARTY.after(v);
 }
 $("roleSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{ROLE=b.dataset.r;renderLive(true)});
@@ -1529,7 +1533,7 @@ function avBind(){
   prev();gender(avOk(ME.av)?ME.av[0]:"");
 }
 const BIND={
-  "h-idle":()=>{$("lvOpen").onclick=hostOpen;$("lvMake").onclick=()=>goTab("editor");if(window.TR_applyPreset)TR_applyPreset();
+  "h-idle":()=>{$("lvOpen").onclick=hostOpen;$("lvSrc").onchange=$("lvTitle").oninput=netTitle;$("lvMake").onclick=()=>goTab("editor");if(window.TR_applyPreset)TR_applyPreset();
     if(window.LQ_LASTSET){const s=$("lvSrc"),v="custom:"+window.LQ_LASTSET;if([...s.options].some(o=>o.value===v))s.value=v;window.LQ_LASTSET=null}},
   "h-lobby":()=>{$("lvStart").onclick=()=>hostStartQ(0);$("lvClose").onclick=hostClose},
   "h-q":()=>{$("lvReveal").onclick=hostReveal},
@@ -4277,7 +4281,7 @@ boot();
   }
   function netBar(){let b=$("netBar");if(!b){b=document.createElement("div");b.id="netBar";$("liveBox").before(b)}
     if(isHost){const url=location.origin+location.pathname+"#j"+code;
-      b.innerHTML=`<div class="net-bar"><div><span class="label">รหัสห้อง${window.TR_PRESET?" · "+esc(TR_liveSet(window.TR_PRESET.src.split(":")[1]).title):""}</span><b class="net-code">${code}</b><small>ผู้เรียนเปิด <span class="net-url">${esc(url)}</span> หรือสแกน QR</small></div><div id="netQR" class="net-qr"></div><span class="chip" id="netCount">เชื่อมต่อ 0 เครื่อง</span></div>`;
+      b.innerHTML=`<div class="net-bar"><div><span class="label">รหัสห้อง<span id="netTitle"></span></span><b class="net-code">${code}</b><small>ผู้เรียนเปิด <span class="net-url">${esc(url)}</span> หรือสแกน QR</small></div><div id="netQR" class="net-qr"></div><span class="chip" id="netCount">เชื่อมต่อ 0 เครื่อง</span></div>`;
       try{new QRCode($("netQR"),{text:url,width:132,height:132,correctLevel:QRCode.CorrectLevel.M})}catch(e){$("netQR").textContent=""}}
     else b.innerHTML=`<div class="net-bar"><div><span class="label">เชื่อมต่อห้อง</span><b class="net-code">${code}</b></div><span class="chip" id="netCount">${hostConn&&hostConn.open?"เชื่อมต่อแล้ว":"กำลังเชื่อมต่อ…"}</span></div>`}
   function setCount(){const e=$("netCount");if(e)e.textContent=isHost?`เชื่อมต่อ ${conns.filter(c=>c.open).length} เครื่อง`:(hostConn&&hostConn.open?"เชื่อมต่อแล้ว":"หลุดการเชื่อมต่อ กำลังต่อใหม่…")}
