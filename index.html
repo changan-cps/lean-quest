@@ -614,16 +614,21 @@ body.party[data-stage="h-end"] .end-h{font-size:clamp(34px,4vw,56px);text-align:
 .podium.sp .pod.p3{animation-delay:.6s}.podium.sp .pod.p2{animation-delay:1.8s}.podium.sp .pod.p1{animation-delay:3.2s}
 .podium.sp .pod .blk{animation:rise .8s cubic-bezier(.3,1.3,.6,1) both;animation-delay:inherit;font-size:40px}
 .podium.sp .pod.p1 .blk{height:200px;background:linear-gradient(180deg,#ffd84d,#f2b705)}.podium.sp .pod.p2 .blk{height:150px}.podium.sp .pod.p3 .blk{height:110px}
-/* player characters: one sprite per gender, 8 x 5 */
+/* player characters: sprites of 40 pictures (8 x 5) per gender */
 .cav{display:inline-block;width:1.7em;height:1.7em;border-radius:50%;vertical-align:middle;background:#fff no-repeat;background-size:800% 500%;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--cv,#2356a3);flex:none}
-.cav.gm{background-image:url(assets/avatars/m.webp);--cv:#2f7de1}.cav.gf{background-image:url(assets/avatars/f.webp);--cv:#ec4687}
+.cav.gm{--cv:#2f7de1}.cav.gf{--cv:#ec4687}
 .nm .cav{margin:3px 9px 3px 3px;width:1.5em;height:1.5em;box-shadow:0 0 0 2px var(--cv)}.pchip .cav{margin:-6px 8px -4px -4px}.ava .cav{margin:2px;box-shadow:0 0 0 2px var(--cv)}.podium .av .cav{font-size:48px}.podium.sp .av .cav{font-size:76px}
 .cav.hero{font-size:72px}
 .av-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .av-g button{min-height:52px;border-radius:14px;border:2px solid #d5dcea;background:#fff;color:#1b222a;font:inherit;font-weight:700;cursor:pointer}
 .av-g button[aria-pressed="true"]{color:#fff;border-color:transparent}
 .av-g button[data-g="m"][aria-pressed="true"]{background:#1f62bd}.av-g button[data-g="f"][aria-pressed="true"]{background:#c9246a}
-.av-join{display:flex;align-items:center;gap:14px;position:sticky;bottom:12px;z-index:3;background:#fff;padding:8px 0;border-radius:14px}.av-join .btn{flex:1}.av-join .cav{font-size:34px;margin:4px}
+.av-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.av-tabs button{min-height:44px;border-radius:12px;border:2px solid #d5dcea;background:#fff;color:#1b222a;font:inherit;font-size:14px;font-weight:600;padding:2px;cursor:pointer}
+.av-tabs button[aria-pressed="true"]{background:#1b222a;border-color:#1b222a;color:#fff}
+.av-none{width:58px;height:58px;margin:4px;border-radius:50%;border:2px dashed #9aa6bd;display:grid;place-items:center;font-weight:700;font-size:24px;color:#5a6785;flex:none}
+.av-join .msg{flex-basis:100%;margin:0;color:#b3261e;font-weight:600}.av-join .msg:empty{display:none}
+.av-join{flex-wrap:wrap;display:flex;align-items:center;gap:14px;position:sticky;bottom:12px;z-index:3;background:#fff;padding:8px 0;border-radius:14px}.av-join .btn{flex:1}.av-join .cav{font-size:34px;margin:4px}
 @media (max-width:760px){.av-join{bottom:68px}}
 .av-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px;padding:8px 6px;background:#f3f1fb;border-radius:14px}
 .av-grid button{border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;border-radius:50%;aspect-ratio:1}
@@ -1347,9 +1352,13 @@ function stopTimer(){}
 // LIVE QUIZ — host writes live/state (db), players answer via room presence
 // =====================================================================
 let LIVE=null,SECRET=null,PEERS=[],ROLE="player",liveView="",ME={name:lsGet("lq-name",""),g:null,ans:{}},T0=null,T0idx=-1,revealing=-1;
-// player character: "m0".."m39" / "f0".."f39" (picture index in assets/avatars/<gender>.webp)
-const avOk=v=>/^[mf]([0-9]|[1-3][0-9])$/.test(String(v||""));
-const avPic=(v,cls)=>{const i=+String(v).slice(1);return `<span class="cav g${v[0]}${cls?" "+cls:""}" style="background-position:${(i%8)/7*100}% ${Math.floor(i/8)/4*100}%" aria-hidden="true"></span>`};
+// player character: "m0".."m153" / "f0".."f152". Pictures sit in sprites of 40: assets/avatars/<gender><n>.webp (first one has no number)
+const AV_N={m:154,f:153};
+const AV_CATS=[["ทั่วไป",0,60],["นานาชาติ",60,120],["หน้าเศร้า",120,134],["เซ็กซี่",134,999]];
+const avOk=v=>{const x=/^([mf])(0|[1-9]\d{0,2})$/.exec(String(v||""));return !!x&&+x[2]<AV_N[x[1]]};
+const avPic=(v,cls)=>{const i=+String(v).slice(1),n=Math.floor(i/40),k=i%40;return `<span class="cav g${v[0]}${cls?" "+cls:""}" style="background-image:url(assets/avatars/${v[0]}${n||""}.webp);background-position:${(k%8)/7*100}% ${Math.floor(k/8)/4*100}%" aria-hidden="true"></span>`};
+// a phone still on an old page sends no character: give it a fixed picture from its name, so nobody is shown without one
+const avAuto=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))>>>0;return "mf"[h%2]+((h>>>1)%60)};
 const avOf=r=>avOk(r.av)?avPic(r.av):PARTY.avatar(r.name);
 ME.av=avOk(lsGet("lq-avatar",""))?lsGet("lq-avatar",""):"";
 const ptsFor=(ms,T)=>Math.round(1000*(1-0.5*Math.min(Math.max(+ms||0,0),T)/T));
@@ -1362,7 +1371,7 @@ function board(){
     const a=(pr.a&&typeof pr.a==="object")?pr.a:{};let s=0,c=0,last=null;
     Object.keys(keys).forEach(i=>{const x=a[i];const ok=Array.isArray(x)&&sameAns(x[0],keys[i]);const pts=ok?ptsFor(x[1],T):0;s+=pts;if(ok)c++;if(+i===LIVE.idx)last=pts});
     const cur=a[LIVE.idx];
-    rows.push({peer:p.peer,name:String(pr.n).slice(0,24),av:avOk(pr.av)?pr.av:"",score:s,correct:c,last,me:p.isMe&&p.sameTab,answered:Array.isArray(cur),pick:Array.isArray(cur)?cur[0]:null});
+    rows.push({peer:p.peer,name:String(pr.n).slice(0,24),av:avOk(pr.av)?pr.av:avAuto(pr.n),score:s,correct:c,last,me:p.isMe&&p.sameTab,answered:Array.isArray(cur),pick:Array.isArray(cur)?cur[0]:null});
   });
   return rows.sort((x,y)=>y.score-x.score||x.name.localeCompare(y.name));
 }
@@ -1488,8 +1497,7 @@ const SKEL={
     <form id="lvJoin" style="display:grid;gap:12px"><label class="field">ชื่อเล่น (แสดงในตารางอันดับ)<input id="lvName" maxlength="20" required value="${esc(ME.name)}" autocomplete="nickname"></label>
     <div style="display:grid;gap:8px"><span class="label">1. เลือกเพศ</span><div class="av-g" id="avG" role="group" aria-label="เลือกเพศของตัวละคร"><button type="button" data-g="m">👦 ชาย</button><button type="button" data-g="f">👧 หญิง</button></div></div>
     <div id="avBox" style="display:grid;gap:8px" hidden></div>
-    <p class="msg" id="avMsg" role="status" style="margin:0"></p>
-    <div class="av-join"><span id="avPrev"></span><button class="btn go" type="submit">เข้าร่วม →</button></div></form></div>`,
+    <div class="av-join"><p class="msg" id="avMsg" role="status"></p><span id="avPrev"></span><button class="btn go" type="submit">เข้าร่วม →</button></div></form></div>`,
   "p-lobby":()=>`<div class="card" style="display:grid;gap:14px;text-align:center;justify-items:center">
     <span class="label">${esc(LIVE.title)}</span>${avOk(ME.av)?avPic(ME.av,"hero"):""}<h2 style="font-size:28px">สวัสดี ${esc(ME.name)}</h2><p>เข้าร่วมแล้ว รอผู้จัดเริ่มเกม</p>
     <div><div class="bigcount" id="lvCount">0</div><span class="label">ผู้เล่นในห้อง</span></div>
@@ -1503,26 +1511,31 @@ const SKEL={
   "p-r":()=>`<div class="card" style="display:grid;gap:14px"><div id="lvMe"></div><div id="lvTiles" class="tiles"></div>${(LIVE.ex||{})[LIVE.idx]?`<div class="feedback"><span>${esc(LIVE.ex[LIVE.idx])}</span></div>`:""}<h2 style="font-size:20px">อันดับ 5 อันดับแรก</h2><div id="lvBoard"></div></div>`,
   "p-end":()=>`<div class="card" style="display:grid;gap:14px"><div id="lvMe"></div><div id="lvPodium"></div><div id="lvBoard"></div></div>`
 };
-// character picker: gender first, then the 40 pictures of that gender
+// character picker: gender first, then a group of pictures; joining needs a picture the player chose
 function avBind(){
-  const pick=v=>{ME.av=v;lsSet("lq-avatar",v);$("avMsg").textContent="";
-    $("avPrev").innerHTML=avPic(v);$("avGrid").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))};
-  const gender=g=>{$("avG").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===g));if(!g)return;
-    const box=$("avBox"),th=g==="m"?"ชาย":"หญิง";box.hidden=false;
-    box.innerHTML=`<span class="label">2. เลือกตัวละคร (มี 40 แบบ เลื่อนดูได้)</span><div class="av-grid" id="avGrid">${Array.from({length:40},(_,i)=>`<button type="button" data-v="${g}${i}" aria-label="ตัวละคร${th} แบบที่ ${i+1}">${avPic(g+i)}</button>`).join("")}</div>`;
-    $("avGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>pick(b.dataset.v));
-    pick(ME.av&&ME.av[0]===g?ME.av:g+Math.floor(Math.random()*40));};
+  const prev=()=>{$("avPrev").innerHTML=avOk(ME.av)?avPic(ME.av):'<span class="av-none" aria-hidden="true">?</span>'};
+  const press=(box,ok)=>box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",ok(b)));
+  const cat=(g,c)=>{const [,from,to]=AV_CATS[c];press($("avTabs"),b=>+b.dataset.c===c);
+    $("avGrid").innerHTML=Array.from({length:Math.min(to,AV_N[g])-from},(_,i)=>`<button type="button" data-v="${g}${from+i}" aria-label="ตัวละคร${g==="m"?"ชาย":"หญิง"} แบบที่ ${from+i+1}">${avPic(g+(from+i))}</button>`).join("");
+    $("avGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>{ME.av=b.dataset.v;lsSet("lq-avatar",ME.av);$("avMsg").textContent="";prev();press($("avGrid"),x=>x===b)});
+    press($("avGrid"),b=>b.dataset.v===ME.av)};
+  const gender=g=>{press($("avG"),b=>b.dataset.g===g);if(!g)return;
+    if(ME.av&&ME.av[0]!==g)ME.av="";$("avMsg").textContent="";
+    const box=$("avBox");box.hidden=false;
+    box.innerHTML=`<span class="label">2. เลือกรูปตัวละคร (มี ${AV_N[g]} แบบ)</span><div class="av-tabs" id="avTabs" role="group" aria-label="หมวดรูป">${AV_CATS.map((c,i)=>`<button type="button" data-c="${i}">${c[0]}</button>`).join("")}</div><div class="av-grid" id="avGrid"></div>`;
+    $("avTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>cat(g,+b.dataset.c));
+    const n=ME.av?+ME.av.slice(1):0;cat(g,AV_CATS.findIndex(c=>n>=c[1]&&n<c[2]));prev()};
   $("avG").querySelectorAll("button").forEach(b=>b.onclick=()=>gender(b.dataset.g));
-  gender(avOk(ME.av)?ME.av[0]:"");
+  prev();gender(avOk(ME.av)?ME.av[0]:"");
 }
 const BIND={
   "h-idle":()=>{$("lvOpen").onclick=hostOpen;$("lvMake").onclick=()=>goTab("editor");if(window.TR_applyPreset)TR_applyPreset();
     if(window.LQ_LASTSET){const s=$("lvSrc"),v="custom:"+window.LQ_LASTSET;if([...s.options].some(o=>o.value===v))s.value=v;window.LQ_LASTSET=null}},
-  "h-lobby":()=>{["m","f"].forEach(g=>{new Image().src="assets/avatars/"+g+".webp"});$("lvStart").onclick=()=>hostStartQ(0);$("lvClose").onclick=hostClose},
+  "h-lobby":()=>{$("lvStart").onclick=()=>hostStartQ(0);$("lvClose").onclick=hostClose},
   "h-q":()=>{$("lvReveal").onclick=hostReveal},
   "h-r":()=>{$("lvXls").onclick=e=>exportLive(e.currentTarget);$("lvNext").onclick=()=>LIVE.idx<LIVE.qs.length-1?hostStartQ(LIVE.idx+1):hostWrite({status:"end"})},
   "h-end":()=>{$("lvAgain").onclick=hostClose;$("lvClose").onclick=hostClose;$("lvXls").onclick=e=>exportLive(e.currentTarget)},
-  "p-join":()=>{avBind();$("lvJoin").onsubmit=e=>{e.preventDefault();const n=$("lvName").value.trim().slice(0,20);if(!n)return;if(!avOk(ME.av)){$("avMsg").textContent="เลือกเพศและตัวละครก่อนเข้าร่วม";return}ME.name=n;lsSet("lq-name",n);joinGame()}},
+  "p-join":()=>{avBind();$("lvJoin").onsubmit=e=>{e.preventDefault();const n=$("lvName").value.trim().slice(0,20);if(!n)return;if(!avOk(ME.av)){$("avMsg").textContent=$("avBox").hidden?"เลือกเพศก่อน แล้วเลือกรูปตัวละคร":"แตะเลือกรูปตัวละครก่อนเข้าร่วม";return}ME.name=n;lsSet("lq-name",n);joinGame()}},
   "p-lobby":()=>{$("lvRename").onclick=()=>{ME.g=null;renderLive(true)}},
   "p-q":()=>{const lq=LIVE.qs[LIVE.idx];$("lvPick").querySelectorAll("button").forEach(b=>b.onclick=()=>lq.m?playerToggle(+b.dataset.k):playerPick(+b.dataset.k));if($("lvSubmit"))$("lvSubmit").onclick=()=>playerPick((MSEL.i===LIVE.idx&&MSEL.g===LIVE.gameId?MSEL.s:[]).slice().sort((a,b)=>a-b))}
 };
