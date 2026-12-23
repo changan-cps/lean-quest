@@ -4292,15 +4292,26 @@ boot();
   if(!window.LQ_STANDALONE)return;
   const PFX="leanquest-room-";
   let peer=null,isHost=false,conns=[],hostConn=null,code=null,myId="host",peersMap={},retry=null;
+  // Second link through a public MQTT relay, used side by side with PeerJS. The free PeerJS server refuses a
+  // network that opens too many links (HTTP 429), e.g. 200 phones behind one factory Wi-Fi; the relay keeps the room working.
+  // Topics: /s room state (kept by the relay), /l player list (kept), /p phone -> host, /h host heartbeat.
+  const QT=c=>"lq1/q"+c;let mq=null,mqLast=0,mqState="",mqLT=0,mqLTimer=null;const mqSeen={};const hid=Math.random().toString(36).slice(2,10);
+  const myUid=(()=>{try{let u=sessionStorage.getItem("lq-uid");if(!u){u="u"+Math.random().toString(36).slice(2,10);sessionStorage.setItem("lq-uid",u)}return u}catch(e){return "u"+Math.random().toString(36).slice(2,10)}})();
+  const keyOf=new Map();// PeerJS connection -> player key
   const subs={},store={},peerSubs=[];let peersList=[],myPres={};
   const clone=o=>JSON.parse(JSON.stringify(o));
   const snap=path=>{const d=store[path];return {exists:!!d,id:path.split("/").pop(),data:()=>d,metadata:{}}};
   const notify=path=>(subs[path]||[]).forEach(cb=>{try{cb(snap(path))}catch(e){console.error(e)}});
-  const broadcast=msg=>conns.forEach(c=>{try{if(c.open)c.send(msg)}catch(e){}});
+  const mqPub=(t,m,keep)=>{try{if(mq&&mq.connected)mq.publish(QT(code)+t,JSON.stringify(m),{qos:0,retain:!!keep})}catch(e){}};
+  // player list on the relay: every phone downloads it, so it goes out at most every 2 s (5 s during a question)
+  function mqPeers(force){if(!isHost||!mq)return;const L=store["live/state"],wait=force?0:(L&&L.status==="question"?5000:2000)-(Date.now()-mqLT);
+    if(wait>0){if(!mqLTimer)mqLTimer=setTimeout(()=>{mqLTimer=null;mqPeers(true)},wait);return}
+    clearTimeout(mqLTimer);mqLTimer=null;mqLT=Date.now();mqPub("/l",{t:"peers",l:Object.entries(peersMap)},true)}
+  const broadcast=msg=>{conns.forEach(c=>{try{if(c.open)c.send(msg)}catch(e){}});if(isHost&&msg){if(msg.t==="state")mqPub("/s",msg,true);if(msg.t==="peers")mqPeers(false)}};
   const db={doc(path){return {path,
     get:async()=>snap(path),
-    set:async d=>{if(!isHost)throw {code:"invalid_argument"};if(path==="live/state"&&pcT)flushPeers();store[path]=clone(d);notify(path);if(path==="live/state"){broadcast({t:"state",d:store[path]});if(dropOff(p=>!inGame(p)))hostPeersChanged()}},
-    update:async d=>{if(!isHost)throw {code:"invalid_argument"};if(path==="live/state"&&pcT)flushPeers();store[path]=Object.assign({},store[path]||{},clone(d));notify(path);if(path==="live/state")broadcast({t:"state",d:store[path]})},
+    set:async d=>{if(!isHost)throw {code:"invalid_argument"};if(path==="live/state")flushPeers(true);store[path]=clone(d);notify(path);if(path==="live/state"){broadcast({t:"state",d:store[path]});if(dropOff(p=>!inGame(p)))hostPeersChanged()}},
+    update:async d=>{if(!isHost)throw {code:"invalid_argument"};if(path==="live/state")flushPeers(true);store[path]=Object.assign({},store[path]||{},clone(d));notify(path);if(path==="live/state")broadcast({t:"state",d:store[path]})},
     onSnapshot(cb){(subs[path]=subs[path]||[]).push(cb);setTimeout(()=>cb(snap(path)),0);return()=>{subs[path]=(subs[path]||[]).filter(x=>x!==cb)}}}},
     collection(){return {onSnapshot(cb){setTimeout(()=>cb({docs:[]}),0);return()=>{}}}}};
   function buildList(entries){peersList=entries.map(([id,pres])=>({peer:id,presence:pres||{},isMe:id===myId,sameTab:id===myId,kind:"viewer",by:null,guest:false,updatedAt:Date.now()}));
@@ -4312,12 +4323,12 @@ boot();
   // With many phones every answer changes the player list. Sending the whole list to every phone on every answer
   // grows with players x players and froze the room at about 90 players, so changes are gathered and sent at most every 0.8 s.
   let pcT=null;
-  function flushPeers(){if(pcT){clearTimeout(pcT);pcT=null}const e=Object.entries(peersMap);buildList(e);broadcast({t:"peers",l:e})}
+  function flushPeers(force){if(pcT){clearTimeout(pcT);pcT=null}const e=Object.entries(peersMap);buildList(e);broadcast({t:"peers",l:e});if(force)mqPeers(true)}
   function hostPeersChanged(){if(!pcT)pcT=setTimeout(flushPeers,800)}
   const room={presence:async p=>{Object.keys(p).forEach(k=>{if(p[k]===null)delete myPres[k];else myPres[k]=p[k]});
-      if(isHost){peersMap[myId]=clone(myPres);hostPeersChanged()}else if(hostConn&&hostConn.open)hostConn.send({t:"pres",d:myPres})},
+      if(isHost){peersMap[myId]=clone(myPres);hostPeersChanged()}else sendPres()},
     onPeers(cb){peerSubs.push(cb);setTimeout(()=>cb({peers:peersList,joined:[],left:[],updated:[]}),0);return()=>{}},
-    peers:()=>peersList,connected:()=>!!(isHost||(hostConn&&hostConn.open)),
+    peers:()=>peersList,connected:()=>!!(isHost||(hostConn&&hostConn.open)||Date.now()-mqLast<16000),
     join:()=>Promise.reject({code:"not_permitted"})};
   function attach(host){
     CAP.db=db;CAP.room=room;CAP.canEdit=host;CAP.ready=true;ROLE=host?"host":"player";
@@ -4329,28 +4340,70 @@ boot();
     if(isHost){const url=location.origin+location.pathname+"#j"+code;
       b.innerHTML=`<div class="net-bar"><div><span class="label">รหัสห้อง<span id="netTitle"></span></span><b class="net-code">${code}</b><small>ผู้เรียนเปิด <span class="net-url">${esc(url)}</span> หรือสแกน QR</small></div><div id="netQR" class="net-qr"></div><span class="chip" id="netCount">เชื่อมต่อ 0 เครื่อง</span></div>`;
       try{new QRCode($("netQR"),{text:url,width:132,height:132,correctLevel:QRCode.CorrectLevel.M})}catch(e){$("netQR").textContent=""}}
-    else b.innerHTML=`<div class="net-bar"><div><span class="label">เชื่อมต่อห้อง</span><b class="net-code">${code}</b></div><span class="chip" id="netCount">${hostConn&&hostConn.open?"เชื่อมต่อแล้ว":"กำลังเชื่อมต่อ…"}</span></div>`}
-  function setCount(){const e=$("netCount");if(e)e.textContent=isHost?`เชื่อมต่อ ${conns.filter(c=>c.open).length} เครื่อง`:(hostConn&&hostConn.open?"เชื่อมต่อแล้ว":"หลุดการเชื่อมต่อ กำลังต่อใหม่…")}
+    else b.innerHTML=`<div class="net-bar"><div><span class="label">เชื่อมต่อห้อง</span><b class="net-code">${code}</b></div><span class="chip" id="netCount">${linked()?"เชื่อมต่อแล้ว":"กำลังเชื่อมต่อ…"}</span></div>`}
+  function linked(){return !!((hostConn&&hostConn.open)||Date.now()-mqLast<16000)}
+  function hostCount(){const k=new Set();conns.forEach(c=>{if(c.open&&keyOf.has(c))k.add(keyOf.get(c))});const now=Date.now();Object.keys(mqSeen).forEach(id=>{if(now-mqSeen[id]<45000)k.add(id)});return Math.max(k.size,conns.filter(c=>c.open).length)}
+  function setCount(){const e=$("netCount");if(e)e.textContent=isHost?`เชื่อมต่อ ${hostCount()} เครื่อง`:(linked()?"เชื่อมต่อแล้ว":"หลุดการเชื่อมต่อ กำลังต่อใหม่…")}
   function msg(t){const m=$("netMsg");if(m)m.textContent=t}
-  function openHost(){if(window.CPS_GATE&&!CPS_GATE.ok){CPS_GATE.require().then(ok=>{if(ok)openHost()});return}if(typeof Peer==="undefined")return msg("โหลดระบบเชื่อมต่อไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต");
-    let last="";try{last=sessionStorage.getItem("lq-last-code")||""}catch(e){}do{code=String(Math.floor(1000+Math.random()*9000))}while(code===last);try{sessionStorage.setItem("lq-last-code",code)}catch(e){}msg("กำลังเปิดห้อง…");
-    peer=new Peer(PFX+code);
-    peer.on("open",()=>{isHost=true;myId="host";attach(true)});
-    peer.on("error",e=>{if(e.type==="unavailable-id"){peer.destroy();openHost()}else msg("เปิดห้องไม่สำเร็จ ("+e.type+")")});
-    peer.on("connection",cn=>{conns.push(cn);
-      cn.on("open",()=>{cn.send({t:"state",d:store["live/state"]||null});cn.send({t:"peers",l:Object.entries(peersMap)});setCount()});
-      cn.on("data",m=>{if(m&&m.t==="pres"&&m.d&&typeof m.d==="object"){delete m.d.off;peersMap[cn.peer]=m.d;if(m.d.pid)dropOff(d=>d.pid===m.d.pid);hostPeersChanged()}});
-      const gone=()=>{conns=conns.filter(x=>x!==cn);setCount();if(conns.some(x=>x.peer===cn.peer&&x.open))return;const d=peersMap[cn.peer];if(!d||d.off)return;
-        if(inGame(d)&&!(d.pid&&Object.entries(peersMap).some(([k,x])=>k!==cn.peer&&x&&x.pid===d.pid&&!x.off)))peersMap[cn.peer]=Object.assign({},d,{off:1});else delete peersMap[cn.peer];hostPeersChanged()};
-      cn.on("close",gone);cn.on("error",gone)});
-    peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}})}
-  function joinRoom(c){if(typeof Peer==="undefined")return msg("โหลดระบบเชื่อมต่อไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต");
-    code=String(c).replace(/\D/g,"").slice(0,4);if(code.length!==4)return msg("ใส่รหัสห้อง 4 หลัก");msg("กำลังเชื่อมต่อห้อง "+code+"…");
-    if(!peer){peer=new Peer();peer.on("open",id=>{myId=id;connect()});peer.on("error",e=>{if(e.type==="peer-unavailable")msg("ไม่พบห้อง "+code+" ตรวจรหัสอีกครั้ง หรือให้วิทยากรเปิดห้องก่อน");else msg("เชื่อมต่อไม่สำเร็จ ("+e.type+")")})}else connect()}
+  // a player's presence, from PeerJS or from the relay, under one key per phone
+  function hostPres(key,d){delete d.off;if(JSON.stringify(peersMap[key])===JSON.stringify(d))return;// phones repeat their presence to stay counted: only real changes go out
+    peersMap[key]=d;if(d.pid)dropOff(x=>x.pid===d.pid);hostPeersChanged()}
+  function hostGone(key){if(conns.some(x=>x.open&&keyOf.get(x)===key))return;if(Date.now()-(mqSeen[key]||0)<45000)return;const d=peersMap[key];if(!d||d.off)return;
+    if(inGame(d)&&!(d.pid&&Object.entries(peersMap).some(([k,x])=>k!==key&&x&&x.pid===d.pid&&!x.off)))peersMap[key]=Object.assign({},d,{off:1});else delete peersMap[key];hostPeersChanged();setCount()}
+  function openHost(){if(window.CPS_GATE&&!CPS_GATE.ok){CPS_GATE.require().then(ok=>{if(ok)openHost()});return}
+    if(typeof Peer==="undefined"&&!window.mqtt)return msg("โหลดระบบเชื่อมต่อไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต");
+    let last="";try{last=sessionStorage.getItem("lq-last-code")||""}catch(e){}msg("กำลังเปิดห้อง…");
+    let done=false,pFail=false,mFail=false;
+    const ready=()=>{if(done)return;done=true;isHost=true;myId="host";try{sessionStorage.setItem("lq-last-code",code)}catch(e){}attach(true);
+      window.addEventListener("pagehide",()=>{mqPub("/s","",true);mqPub("/l","",true);mqPub("/h",{t:"hb",hid,bye:true})})};
+    const fail=e=>{if(!done&&pFail&&mFail)msg("เปิดห้องไม่สำเร็จ ("+e+") ตรวจสอบอินเทอร์เน็ต")};
+    const startPeer=()=>{if(typeof Peer==="undefined"){pFail=true;return}
+      peer=new Peer(PFX+code);
+      peer.on("open",()=>ready());
+      peer.on("error",e=>{if(e.type==="unavailable-id"){try{peer.destroy()}catch(x){}peer=null;if(!done&&!mq)pickCode(true);else pFail=true;return}if(!done){pFail=true;try{peer.destroy()}catch(x){}peer=null;fail(e.type)}});
+      peer.on("connection",cn=>{conns.push(cn);
+        cn.on("open",()=>{cn.send({t:"state",d:store["live/state"]||null});cn.send({t:"peers",l:Object.entries(peersMap)});setCount()});
+        cn.on("data",m=>{if(m&&m.t==="pres"&&m.d&&typeof m.d==="object"){const k=m.id||cn.peer;keyOf.set(cn,k);hostPres(k,m.d)}});
+        const gone=()=>{conns=conns.filter(x=>x!==cn);setCount();const k=keyOf.get(cn)||cn.peer;keyOf.delete(cn);hostGone(k)};
+        cn.on("close",gone);cn.on("error",gone)});
+      peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}})};
+    const startRelay=()=>mqConnect({topic:QT(code)+"/h",payload:JSON.stringify({t:"hb",hid,bye:true}),qos:0,retain:false}).then(c=>{
+      if(!c){mFail=true;fail("relay");return}mq=c;c.subscribe(QT(code)+"/p");
+      // public relays do not keep messages for late joiners, so a phone that has just linked asks and the host sends the room again
+      let rsT=null;const resend=()=>{if(!rsT)rsT=setTimeout(()=>{rsT=null;if(store["live/state"])mqPub("/s",{t:"state",d:store["live/state"]});mqPeers(true)},600)};
+      c.on("message",(tp,buf)=>{const m=jparse(buf);if(!m||!m.id)return;
+        if(m.t==="hello"){resend();return}
+        if(m.t==="pres"&&m.d&&typeof m.d==="object"){if(!mqSeen[m.id])resend();mqSeen[m.id]=Date.now();if(!conns.some(x=>x.open&&keyOf.get(x)===m.id))hostPres(m.id,m.d);setCount()}
+        if(m.t==="bye"){delete mqSeen[m.id];hostGone(m.id)}});
+      const beat=()=>mqPub("/h",{t:"hb",hid});beat();setInterval(()=>{beat();Object.keys(mqSeen).forEach(id=>{if(Date.now()-mqSeen[id]>45000){delete mqSeen[id];hostGone(id)}});setCount()},5000);
+      if(store["live/state"])mqPub("/s",{t:"state",d:store["live/state"]},true);else mqPub("/s","",true);mqPub("/l",{t:"peers",l:Object.entries(peersMap)},true);
+      ready()});
+    // a 4-digit code that no live room (PeerJS name or relay heartbeat) is using
+    const pickCode=again=>{do{code=String(Math.floor(1000+Math.random()*9000))}while(code===last);
+      if(again){startPeer();return}
+      if(!window.mqtt){startPeer();mFail=true;return}
+      mqConnect().then(c=>{if(!c){startPeer();startRelay();return}let busy=false;c.subscribe(QT(code)+"/h");c.on("message",(tp,buf)=>{const m=jparse(buf);if(m&&m.t==="hb"&&!m.bye)busy=true});
+        setTimeout(()=>{try{c.end(true)}catch(e){}if(busy){pickCode(false);return}startPeer();startRelay()},1500)})};
+    pickCode(false)}
+  function sendPres(){if(!Object.keys(myPres).length)return;try{if(hostConn&&hostConn.open)hostConn.send({t:"pres",id:myUid,d:myPres})}catch(e){}mqPub("/p",{t:"pres",id:myUid,d:myPres})}
+  function gotState(d){const j=JSON.stringify(d||null);if(j===mqState)return;mqState=j;if(d)store["live/state"]=d;else delete store["live/state"];notify("live/state")}
+  function linkUp(){if(!CAP.db)attach(false);else netBar();sendPres();setCount()}
+  function joinRoom(c){if(typeof Peer==="undefined"&&!window.mqtt)return msg("โหลดระบบเชื่อมต่อไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต");
+    code=String(c).replace(/\D/g,"").slice(0,4);if(code.length!==4)return msg("ใส่รหัสห้อง 4 หลัก");msg("กำลังเชื่อมต่อห้อง "+code+"…");myId=myUid;
+    let missing=0;const notFound=()=>{if(!linked()&&++missing>=2)msg("ไม่พบห้อง "+code+" ตรวจรหัสอีกครั้ง หรือให้วิทยากรเปิดห้องก่อน")};
+    if(typeof Peer!=="undefined"&&!peer){peer=new Peer();peer.on("open",()=>connect());peer.on("error",e=>{if(e.type==="peer-unavailable")notFound()})}else if(peer)connect();
+    if(window.mqtt&&!mq)mqConnect({topic:QT(code)+"/p",payload:JSON.stringify({t:"bye",id:myUid}),qos:0,retain:false}).then(cl=>{if(!cl){notFound();return}mq=cl;cl.subscribe([QT(code)+"/s",QT(code)+"/l",QT(code)+"/h"]);
+      cl.on("message",(tp,buf)=>{const m=jparse(buf);if(!m)return;const t=tp.slice(QT(code).length);
+        if(t==="/h"){if(m.bye){mqLast=0;setCount();return}const was=linked();mqLast=Date.now();if(!was){linkUp();if(!mqState)mqPub("/p",{t:"hello",id:myUid})}return}
+        if(hostConn&&hostConn.open)return;// PeerJS link is up: it already brings state and players
+        if(t==="/s"&&m.t==="state")gotState(m.d);if(t==="/l"&&m.t==="peers")buildList(m.l||[])});
+      setInterval(()=>{if(Date.now()-mqLast<16000)sendPres();setCount()},10000);
+      setInterval(()=>{if(!mqState&&Date.now()-mqLast<16000&&!(hostConn&&hostConn.open))mqPub("/p",{t:"hello",id:myUid})},3000);
+      setTimeout(()=>{if(!linked())notFound()},9000)})}
   function connect(){const me=hostConn=peer.connect(PFX+code,{reliable:true});
     setTimeout(()=>{if(me!==hostConn||me.open)return;try{me.close()}catch(e){}if(!retry)retry=setInterval(()=>{if(!hostConn||!hostConn.open)connect()},3000)},10000);
-    hostConn.on("open",()=>{clearInterval(retry);retry=null;if(!CAP.db)attach(false);else{netBar()}if(Object.keys(myPres).length)hostConn.send({t:"pres",d:myPres});setCount()});
-    hostConn.on("data",m=>{if(!m)return;if(m.t==="state"){if(m.d)store["live/state"]=m.d;else delete store["live/state"];notify("live/state")}if(m.t==="peers")buildList(m.l||[])});
+    hostConn.on("open",()=>{clearInterval(retry);retry=null;linkUp()});
+    hostConn.on("data",m=>{if(!m)return;if(m.t==="state")gotState(m.d);if(m.t==="peers")buildList(m.l||[])});
     hostConn.on("close",()=>{setCount();if(!retry)retry=setInterval(()=>{if(!hostConn||!hostConn.open)connect()},3000)})}
   // connection screen replaces the "needs login" notice
   SKEL.na=()=>`<div class="net-start"><div class="card"><span class="label">วิทยากร · คอมที่ต่อโปรเจกเตอร์</span><h2>เปิดห้อง Live Quiz</h2><p>ได้รหัสห้อง 4 หลักและ QR ให้ผู้เรียนสแกน เปิดหน้านี้ค้างไว้ตลอดเกม</p><button class="btn go" id="netHost">เปิดห้อง →</button></div>
