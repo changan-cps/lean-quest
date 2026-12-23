@@ -4299,8 +4299,8 @@ boot();
   const broadcast=msg=>conns.forEach(c=>{try{if(c.open)c.send(msg)}catch(e){}});
   const db={doc(path){return {path,
     get:async()=>snap(path),
-    set:async d=>{if(!isHost)throw {code:"invalid_argument"};store[path]=clone(d);notify(path);if(path==="live/state"){broadcast({t:"state",d:store[path]});if(dropOff(p=>!inGame(p)))hostPeersChanged()}},
-    update:async d=>{if(!isHost)throw {code:"invalid_argument"};store[path]=Object.assign({},store[path]||{},clone(d));notify(path);if(path==="live/state")broadcast({t:"state",d:store[path]})},
+    set:async d=>{if(!isHost)throw {code:"invalid_argument"};if(path==="live/state"&&pcT)flushPeers();store[path]=clone(d);notify(path);if(path==="live/state"){broadcast({t:"state",d:store[path]});if(dropOff(p=>!inGame(p)))hostPeersChanged()}},
+    update:async d=>{if(!isHost)throw {code:"invalid_argument"};if(path==="live/state"&&pcT)flushPeers();store[path]=Object.assign({},store[path]||{},clone(d));notify(path);if(path==="live/state")broadcast({t:"state",d:store[path]})},
     onSnapshot(cb){(subs[path]=subs[path]||[]).push(cb);setTimeout(()=>cb(snap(path)),0);return()=>{subs[path]=(subs[path]||[]).filter(x=>x!==cb)}}}},
     collection(){return {onSnapshot(cb){setTimeout(()=>cb({docs:[]}),0);return()=>{}}}}};
   function buildList(entries){peersList=entries.map(([id,pres])=>({peer:id,presence:pres||{},isMe:id===myId,sameTab:id===myId,kind:"viewer",by:null,guest:false,updatedAt:Date.now()}));
@@ -4309,7 +4309,11 @@ boot();
   // when the room moves to another game, or when the same phone (pid) comes back with a new connection.
   const inGame=d=>{const L=store["live/state"];return !!(L&&L.gameId&&d&&d.g===L.gameId&&d.n&&L.status!=="lobby"&&L.status!=="idle")};
   function dropOff(test){let ch=false;Object.keys(peersMap).forEach(k=>{const d=peersMap[k];if(d&&d.off&&test(d)){delete peersMap[k];ch=true}});return ch}
-  function hostPeersChanged(){const e=Object.entries(peersMap);buildList(e);broadcast({t:"peers",l:e})}
+  // With many phones every answer changes the player list. Sending the whole list to every phone on every answer
+  // grows with players x players and froze the room at about 90 players, so changes are gathered and sent at most every 0.8 s.
+  let pcT=null;
+  function flushPeers(){if(pcT){clearTimeout(pcT);pcT=null}const e=Object.entries(peersMap);buildList(e);broadcast({t:"peers",l:e})}
+  function hostPeersChanged(){if(!pcT)pcT=setTimeout(flushPeers,800)}
   const room={presence:async p=>{Object.keys(p).forEach(k=>{if(p[k]===null)delete myPres[k];else myPres[k]=p[k]});
       if(isHost){peersMap[myId]=clone(myPres);hostPeersChanged()}else if(hostConn&&hostConn.open)hostConn.send({t:"pres",d:myPres})},
     onPeers(cb){peerSubs.push(cb);setTimeout(()=>cb({peers:peersList,joined:[],left:[],updated:[]}),0);return()=>{}},
@@ -4343,7 +4347,8 @@ boot();
   function joinRoom(c){if(typeof Peer==="undefined")return msg("โหลดระบบเชื่อมต่อไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต");
     code=String(c).replace(/\D/g,"").slice(0,4);if(code.length!==4)return msg("ใส่รหัสห้อง 4 หลัก");msg("กำลังเชื่อมต่อห้อง "+code+"…");
     if(!peer){peer=new Peer();peer.on("open",id=>{myId=id;connect()});peer.on("error",e=>{if(e.type==="peer-unavailable")msg("ไม่พบห้อง "+code+" ตรวจรหัสอีกครั้ง หรือให้วิทยากรเปิดห้องก่อน");else msg("เชื่อมต่อไม่สำเร็จ ("+e.type+")")})}else connect()}
-  function connect(){hostConn=peer.connect(PFX+code,{reliable:true});
+  function connect(){const me=hostConn=peer.connect(PFX+code,{reliable:true});
+    setTimeout(()=>{if(me!==hostConn||me.open)return;try{me.close()}catch(e){}if(!retry)retry=setInterval(()=>{if(!hostConn||!hostConn.open)connect()},3000)},10000);
     hostConn.on("open",()=>{clearInterval(retry);retry=null;if(!CAP.db)attach(false);else{netBar()}if(Object.keys(myPres).length)hostConn.send({t:"pres",d:myPres});setCount()});
     hostConn.on("data",m=>{if(!m)return;if(m.t==="state"){if(m.d)store["live/state"]=m.d;else delete store["live/state"];notify("live/state")}if(m.t==="peers")buildList(m.l||[])});
     hostConn.on("close",()=>{setCount();if(!retry)retry=setInterval(()=>{if(!hostConn||!hostConn.open)connect()},3000)})}
