@@ -748,7 +748,7 @@ body.party[data-stage="h-end"] .end-h{font-size:clamp(34px,4vw,56px);text-align:
 .rh-tag.sm{position:static;display:inline-flex;font-size:14px;padding:3px 14px;margin-bottom:6px}
 .rh-live{width:10px;height:10px;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.35);animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.3}}
-.rh-road{--n:20;position:relative;height:262px;margin-top:6px}
+.rh-road{--n:20;position:relative;height:330px;margin-top:6px}
 .rh-gate{position:absolute;bottom:64px;z-index:1;padding:5px 12px;border-radius:10px 10px 0 0;font-weight:900;font-size:16px;letter-spacing:.04em;background:#1b2a55;box-shadow:0 0 0 3px #fff}
 .rh-gate::before,.rh-gate::after{content:"";position:absolute;top:100%;width:9px;height:8px;background:repeating-linear-gradient(180deg,#fff 0 8px,#1b1f27 8px 16px)}
 .rh-gate::before{left:0}.rh-gate::after{right:0}
@@ -764,8 +764,9 @@ body.party[data-stage="h-end"] .end-h{font-size:clamp(34px,4vw,56px);text-align:
 .rh-car.r1{z-index:5}.rh-car.r2{z-index:4}.rh-car.r3{z-index:3}
 .rh-bub{position:relative;margin-bottom:8px;padding:6px 12px;border-radius:16px;font-weight:800;font-size:15px;line-height:1.3;text-align:center;white-space:nowrap;background:#8a2a10;box-shadow:0 0 0 3px #fff}
 .rh-bub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-8px;border:8px solid transparent;border-top-color:#fff}
+.rh-car:not([style*="--o: 0"]):not([style*="--o:0"]) .rh-bub::after{display:none}
 .rh-bub b{color:#ffe066}.rh-bub em{position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:28px;font-style:normal}
-.rh-car.r1 .rh-bub{background:#d81b3b;font-size:17px;margin-bottom:40px}.rh-car.r2 .rh-bub{background:#1f4fb0;margin-bottom:20px}.rh-car.r3 .rh-bub{margin-bottom:8px}
+.rh-car.r1 .rh-bub{background:#d81b3b;font-size:17px}.rh-car.r2 .rh-bub{background:#1f4fb0}.rh-car .rh-bub{margin-bottom:calc(8px + var(--o) * 58px)}.rh-car.r3 .rh-bub{margin-bottom:8px}
 .rh-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .rh-stats>div{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:10px 14px;border-radius:16px;background:rgba(10,40,110,.65);box-shadow:inset 0 0 0 2px #3f86ff}
 .rh-stats span{grid-row:span 2;font-size:30px}.rh-stats small{font-size:14px;color:#cfe0ff}.rh-stats b{font-size:clamp(20px,2vw,28px);color:#ffe066;line-height:1.1}
@@ -1624,7 +1625,7 @@ function liveRemain(){
 }
 // room bar on the host screen: the game being played, or before the room opens the set (or exam name) picked in the form
 function netTitle(){const e=$("netTitle");if(!e)return;const s=$("lvSrc"),o=s&&s.selectedOptions[0];
-  const t=s?(($("lvTitle")||{}).value||"").trim()||(o?o.text.replace(/ \(\d+ ข้อ\)/,""):""):(LIVE&&LIVE.title)||"";
+  const t=s?(($("lvTitle")||{}).value||"").trim()||(($("lvMode")||{}).value==="race"?"แข่งรถตอบคำถาม":o?o.text.replace(/ \(\d+ ข้อ\)/,""):""):(LIVE&&LIVE.title)||"";
   const x=t?" · "+t:"";if(e.textContent!==x)e.textContent=x}
 function liveViewName(){
   if(!CAP.ready)return "wait";
@@ -1669,7 +1670,6 @@ const SKEL={
       <label class="field">รูปแบบเกม<select id="lvMode"><option value="quiz">Live Quiz · ทุกคนตอบข้อเดียวกัน</option><option value="race">🏎️ แข่งรถ · ตอบไวเดินหน้า (สูงสุด 200 คน)</option></select></label>
       <label class="field">ชุดข้อสอบ<select id="lvSrc">${sourceOptions()}</select></label>
       <label class="field">ชื่อการสอบ (ไม่บังคับ)<input id="lvTitle" maxlength="60" placeholder="เว้นว่าง = ใช้ชื่อชุดข้อสอบ"></label>
-      <label class="field" id="lvQnF" hidden>จำนวนข้อ<select id="lvQn"><option value="25">25 ข้อ</option><option value="30" selected>30 ข้อ</option><option value="40">40 ข้อ</option><option value="50">50 ข้อ</option></select></label>
       <label class="field" id="lvTF">เวลาต่อข้อ<select id="lvT"><option value="10">10 วินาที</option><option value="15">15 วินาที</option><option value="20" selected>20 วินาที</option><option value="30">30 วินาที</option><option value="45">45 วินาที</option></select></label>
       <button class="btn go" id="lvOpen">เปิดห้อง Live</button>
     </div>
@@ -1677,7 +1677,7 @@ const SKEL={
     <span class="msg" id="lvMsg"></span>
     <div class="actions"><button type="button" class="btn ghost small" id="lvMake">✏️ ออกข้อสอบเอง (สร้าง / แก้ไขชุดข้อสอบ)</button><span class="label" style="text-transform:none;letter-spacing:0">${BANK.sets.length?`มีข้อสอบที่ออกเอง ${BANK.sets.length} ชุด`:"ยังไม่มีข้อสอบที่ออกเอง"}</span></div></div>`,
   "h-lobby":()=>`<div class="card stage-lobby">
-    <div class="lobby-hero"><div><span class="label">${esc(LIVE.title)} · ${LIVE.mode==="race"?`🏎️ แข่งรถ · ${LIVE.goal} ช่อง · ${LIVE.qn} ข้อ · ${LIVE.T} วินาที/ข้อ`:`${LIVE.qs.length} ข้อ · ${LIVE.T} วินาที/ข้อ`}</span><h2>เข้าร่วมเลย! สแกน QR หรือใส่รหัสห้องด้านบน</h2><p class="lobby-sub">${LIVE.mode==="race"?"ตอบถูก รถเดินหน้า 1 ช่อง · ตอบผิดหรือตอบไม่ทัน 15 วินาที ถอย 1 ช่อง · ใครถึงเส้นชัยก่อนชนะ 🏁":"ยิ่งตอบเร็ว ยิ่งได้คะแนนมาก · ใครจะได้มงกุฎ 👑 วันนี้?"}</p></div>
+    <div class="lobby-hero"><div><span class="label">${esc(LIVE.title)} · ${LIVE.mode==="race"?`🏎️ แข่งรถ · ${LIVE.goal} ช่อง · ${LIVE.T} วินาที/ข้อ · สุ่มจาก ${LIVE.qs.length} ข้อ`:`${LIVE.qs.length} ข้อ · ${LIVE.T} วินาที/ข้อ`}</span><h2>เข้าร่วมเลย! สแกน QR หรือใส่รหัสห้องด้านบน</h2><p class="lobby-sub">${LIVE.mode==="race"?"ตอบถูก รถเดินหน้า 1 ช่อง · ตอบผิดหรือตอบไม่ทัน 15 วินาที ถอย 1 ช่อง · ใครถึงเส้นชัยก่อนชนะ 🏁":"ยิ่งตอบเร็ว ยิ่งได้คะแนนมาก · ใครจะได้มงกุฎ 👑 วันนี้?"}</p></div>
       <div class="lobby-count"><div class="bigcount" id="lvCount">0</div><span class="label">ผู้เล่นพร้อมแล้ว</span></div></div>
     <div class="players" id="lvPlayers"></div>
     <div class="actions"><button class="btn go big" id="lvStart">เริ่มเกม →</button><button class="btn ghost" id="lvClose">ปิดห้อง</button></div></div>`,
@@ -1816,15 +1816,13 @@ const UPD={
 async function hostWrite(patch){try{await CAP.db.doc("live/state").update(patch)}catch(e){const m=$("lvMsg");if(m)m.textContent="บันทึกไม่สำเร็จ ลองอีกครั้ง"}}
 async function hostOpen(){
   const v=$("lvSrc").value.split(":"),T=+$("lvT").value;
-  if(v[0]==="allcustom"){const all=BANK.sets.flatMap(x=>x.qs||[]);const qs=prepQs(all,true);if(!qs.length){$("lvMsg").textContent="ยังไม่มีข้อสอบที่ออกเอง";return}
-    const custom=(($("lvTitle")||{}).value||"").trim().slice(0,60);return raceOpen(rid(),custom||"รวมทุกชุดข้อสอบที่ออกเอง",qs)}
+  if($("lvMode").value==="race")return raceOpen(rid(),(($("lvTitle")||{}).value||"").trim().slice(0,60)||"แข่งรถตอบคำถาม");
   const src=v[0]==="train"?{kind:"train",id:v[1]}:v[0]==="stage"?{kind:"stage",i:+v[1]}:v[0]==="mix"?{kind:"mix",level:v[1]}:{kind:"custom",id:v.slice(1).join(":")};
   const lvl=S.level;if(v[0]==="stage")S.level=v[2];
   const info=srcInfo(src);S.level=lvl;if(!info)return;
   const qs=prepQs(info.qs,src.kind!=="custom");if(!qs.length){$("lvMsg").textContent="ชุดนี้ยังไม่มีคำถามที่สมบูรณ์";return}
   const custom=(($("lvTitle")||{}).value||"").trim().slice(0,60);if(custom)info.title=custom;
   const gameId=rid();
-  if($("lvMode").value==="race")return raceOpen(gameId,info.title,qs);
   const secret={gameId,keys:qs.map(q=>q.m?q.opts.map((o,k)=>o.ok?k:-1).filter(k=>k>=0):q.opts.findIndex(o=>o.ok)),ex:qs.map(q=>q.e||"")};
   $("lvOpen").disabled=true;$("lvMsg").textContent="กำลังเปิดห้อง…";
   try{
@@ -1907,19 +1905,20 @@ function carSvg(col){const dark=col==="#e9eef5"||col==="#f2b705";return `<svg vi
 const carHtml=(av,key,cc)=>cc>=0&&cc<CAR_N?`<span class="car veh" style="background-position:${(cc%15)/14*100}% ${Math.floor(cc/15)/9*100}%"></span>`
   :`<span class="car">${carSvg(cc===CAR_S05?"#e9eef5":carCol(key))}<span class="car-av">${cc!==CAR_S05&&avOk(av)?avPic(av):""}</span></span>`;
 
-function raceMode(){const race=$("lvMode").value==="race",src=$("lvSrc");
-  $("lvQnF").hidden=!race;$("lvTF").hidden=race;$("lvOpen").textContent=race?"เปิดห้องแข่งรถ":"เปิดห้อง Live";
-  $("lvRule").textContent=race?"แข่งรถ: ทุกคนได้คำถามเดียวกันพร้อมกัน สุ่มจากชุดที่เลือก ข้อละ 15 วินาที ตอบถูกเดินหน้า 1 ช่อง ตอบผิดหรือตอบไม่ทันถอย 1 ช่อง ถึงช่อง 20 ก่อนชนะ · ถูก +10 แต้ม บวกโบนัสตามวินาทีที่เหลือ (ใช้เฉพาะข้อที่มีคำตอบเดียว)":"คะแนน: ตอบถูกได้สูงสุด 1,000 คะแนน ยิ่งตอบเร็วยิ่งได้มาก (ตอบตอนหมดเวลาพอดีได้ 500)";
-  const all=src.querySelector('option[value="allcustom"]'),n=BANK.sets.reduce((a,x)=>a+(x.qs||[]).length,0);
-  if(race&&!all&&n){src.insertAdjacentHTML("afterbegin",`<option value="allcustom">🎲 สุ่มจากทุกชุดที่ออกเอง (${n} ข้อ)</option>`)}
-  if(!race&&all){if(src.value==="allcustom")src.selectedIndex=1;all.remove()}netTitle()}
-async function raceOpen(gameId,title,qs){
-  const one=qs.filter(q=>!q.m).map(q=>({q:q.q,img:q.img||null,o:q.opts.map(o=>o.t),ok:q.opts.map(o=>o.ok),e:q.e||""})).filter(q=>q.ok.includes(true)&&q.o.length>1);
-  if(!one.length){$("lvMsg").textContent="ชุดนี้ไม่มีข้อที่มีคำตอบเดียว ใช้แข่งรถไม่ได้";return}
-  // the race needs more questions than boxes: a small set is used again in a new order (answers reshuffled)
-  const qn=+$("lvQn").value||30,list=[];while(list.length<qn)shuffle(one.slice()).forEach(q=>{if(list.length>=qn)return;const k=shuffle([...q.o.keys()]);list.push({q:q.q,img:q.img,o:k.map(i=>q.o[i]),c:k.findIndex(i=>q.ok[i]),e:q.e})});
+const RQ=i=>LIVE.qs[LIVE.ord[i]];
+// every question there is: all sets written in the editor plus the built-in training sets
+function racePool(){let all=BANK.sets.flatMap(x=>x.qs||[]);["g1","g2","quiz"].forEach(id=>{try{const t=TR_liveSet(id);if(t&&t.qs)all=all.concat(t.qs)}catch(e){}});
+  const seen=new Set();return prepQs(all,true).filter(q=>!q.m&&q.opts.length>1&&q.opts.some(o=>o.ok)&&!seen.has(q.q)&&seen.add(q.q))}
+function raceMode(){const race=$("lvMode").value==="race";
+  $("lvSrc").closest("label").hidden=race;$("lvTF").hidden=race;$("lvOpen").textContent=race?"เปิดห้องแข่งรถ":"เปิดห้อง Live";
+  $("lvRule").textContent=race?`แข่งรถ: สุ่มคำถามจากข้อสอบทั้งหมดที่มี (${racePool().length} ข้อ) ทุกคนได้ข้อเดียวกันพร้อมกัน ข้อละ 15 วินาที ตอบถูกเดินหน้า 1 ช่อง ตอบผิดหรือตอบไม่ทันถอย 1 ช่อง เล่นไปเรื่อยๆ จนมีคนถึงช่อง 20`:"คะแนน: ตอบถูกได้สูงสุด 1,000 คะแนน ยิ่งตอบเร็วยิ่งได้มาก (ตอบตอนหมดเวลาพอดีได้ 500)";netTitle()}
+async function raceOpen(gameId,title){
+  const pool=racePool().map(q=>({q:q.q,img:q.img||null,o:q.opts.map(o=>o.t),c:q.opts.findIndex(o=>o.ok),e:q.e||""}));
+  if(!pool.length){$("lvMsg").textContent="ยังไม่มีข้อสอบที่มีคำตอบเดียว ใช้แข่งรถไม่ได้";return}
+  // order of play: the whole pool in a random order, again and again (never the same question twice in a row)
+  const ord=[];while(ord.length<400){const o=shuffle([...pool.keys()]);if(ord.length&&pool.length>1&&o[0]===ord[ord.length-1])o.push(o.shift());ord.push(...o)}
   $("lvOpen").disabled=true;$("lvMsg").textContent="กำลังเปิดห้อง…";
-  try{await CAP.db.doc("live/state").set({gameId,mode:"race",status:"lobby",title,goal:20,T:15,qn,idx:-1,phase:"q",qAt:0,el:0,paused:0,qs:list})}
+  try{await CAP.db.doc("live/state").set({gameId,mode:"race",status:"lobby",title,goal:20,T:15,qn:ord.length,idx:-1,phase:"q",qAt:0,el:0,paused:0,qs:pool,ord})}
   catch(e){$("lvOpen").disabled=false;$("lvMsg").textContent="เปิดห้องไม่สำเร็จ ("+(e&&e.code||"error")+") ลองอีกครั้ง"}}
 let raceBusy=false;
 const raceW=async p=>{if(raceBusy)return;raceBusy=true;try{await hostWrite(p)}finally{raceBusy=false}};
@@ -1932,8 +1931,8 @@ const mmss=t=>{t=Math.max(0,Math.ceil(t));return String(Math.floor(t/60)).padSta
 // box, points and counts from one player's answers {question:[option,ms]}, up to question `upto`;
 // the current question counts only once answered, or once its answer is shown (then no answer = too late)
 function raceCalc(a,upto,shown){const goal=LIVE.goal||20,T=(LIVE.T||15)*1000;let pos=0,s=0,c=0,w=0,fin=-1;a=a&&typeof a==="object"?a:{};
-  for(let i=0;i<=upto&&i<LIVE.qs.length;i++){const x=a[i];if(i===upto&&!shown&&!Array.isArray(x))break;if(fin>=0)break;
-    if(Array.isArray(x)&&x[0]===LIVE.qs[i].c){pos++;c++;s+=10+Math.max(0,Math.ceil((T-(+x[1]||0))/1000));if(pos>=goal)fin=i}else{pos=Math.max(0,pos-1);w++}}
+  for(let i=0;i<=upto&&i<LIVE.ord.length;i++){const x=a[i];if(i===upto&&!shown&&!Array.isArray(x))break;if(fin>=0)break;
+    if(Array.isArray(x)&&x[0]===RQ(i).c){pos++;c++;s+=10+Math.max(0,Math.ceil((T-(+x[1]||0))/1000));if(pos>=goal)fin=i}else{pos=Math.max(0,pos-1);w++}}
   return {pos,s,c,w,fin}}
 const raceShown=()=>LIVE.status==="end"||LIVE.phase==="rev";
 function raceRows(){if(!LIVE||LIVE.mode!=="race")return [];const rows=[];
@@ -1952,7 +1951,7 @@ Object.assign(SKEL,{
     <div class="rh-grid"><div class="rh-main">
       <section class="rh-panel"><h3 class="rh-tag"><span class="rh-live" aria-hidden="true"></span>ภาพรวมการแข่งขัน (Real-time)</h3>
         <div class="rh-road"><span class="rh-gate s">START</span><span class="rh-gate f">FINISH</span><div class="rh-cars" id="rhCars"></div><div class="rh-cells" id="rhCells">${RH_CELLS(LIVE.goal)}</div></div></section>
-      <div class="rh-stats"><div><span aria-hidden="true">👥</span><small>ผู้เข้าแข่งขัน</small><b id="rhN">0 คน</b></div><div><span aria-hidden="true">🎯</span><small>จำนวนข้อ</small><b>${LIVE.qn} ข้อ</b></div><div><span aria-hidden="true">⏱</span><small>เวลาต่อข้อ</small><b>${LIVE.T} วินาที</b></div><div><span aria-hidden="true">🏁</span><small>สถานะ</small><b id="rhSt">กำลังแข่งขัน</b></div></div>
+      <div class="rh-stats"><div><span aria-hidden="true">👥</span><small>ผู้เข้าแข่งขัน</small><b id="rhN">0 คน</b></div><div><span aria-hidden="true">🎯</span><small>เส้นชัย</small><b>ช่อง ${LIVE.goal}</b></div><div><span aria-hidden="true">⏱</span><small>เวลาต่อข้อ</small><b>${LIVE.T} วินาที</b></div><div><span aria-hidden="true">🏁</span><small>สถานะ</small><b id="rhSt">กำลังแข่งขัน</b></div></div>
       <div class="rh-q"><div class="rh-qn"><small>ข้อที่</small><b id="rhQn"></b></div><div class="rh-qt"><span class="rh-tag sm">คำถามปัจจุบัน</span><p id="rhQ"></p><p class="rh-ans" id="rhAns" hidden></p></div><div class="rh-clock" id="rhClock"><small>เหลือเวลา</small><b id="rhT">00:15</b></div></div>
       <div class="rh-btns"><button type="button" class="pause" id="rhPause">⏸ พักเกม <small>(Pause)</small></button><button type="button" id="rhNext">⏩ ข้อต่อไป <small>(Next)</small></button><button type="button" id="rhEnd">📊 สรุปผล <small>(Leaderboard)</small></button></div>
     </div><aside class="rh-side">
@@ -1974,10 +1973,10 @@ Object.assign(BIND,{
 });
 let RH_Q="";
 Object.assign(UPD,{
-  "h-race":()=>{const rows=raceRows(),goal=LIVE.goal||20,top=rows.slice(0,3),q=LIVE.qs[LIVE.idx];
+  "h-race":()=>{const rows=raceRows(),goal=LIVE.goal||20,top=rows.slice(0,3),q=RQ(LIVE.idx);
     $("rhN").textContent=rows.length+" คน";$("rhSt").textContent=LIVE.paused?"พักเกม":LIVE.phase==="rev"?"เฉลย":"กำลังแข่งขัน";
     $("rhPause").innerHTML=LIVE.paused?"▶ เล่นต่อ <small>(Resume)</small>":"⏸ พักเกม <small>(Pause)</small>";
-    const qk=LIVE.idx+":"+LIVE.phase;if(qk!==RH_Q){RH_Q=qk;$("rhQn").innerHTML=`${LIVE.idx+1}<i>/${LIVE.qn}</i>`;$("rhQ").textContent=q.q;
+    const qk=LIVE.idx+":"+LIVE.phase;if(qk!==RH_Q){RH_Q=qk;$("rhQn").textContent=LIVE.idx+1;$("rhQ").textContent=q.q;
       $("rhAns").hidden=LIVE.phase!=="rev";$("rhAns").textContent=LIVE.phase==="rev"?"✅ เฉลย: "+q.o[q.c]:"";if(LIVE.phase==="rev")PARTY.SFX.reveal()}
     // cars of the top 3 on the shared road; cars on the same box stand side by side
     const cars=$("rhCars"),keep=new Set(top.map(r=>r.key)),seen={};
@@ -1997,18 +1996,20 @@ function raLoad(){if(RA_G===LIVE.gameId)return;RA_G=LIVE.gameId;RA=lsGet("lq-rac
 function rcClock(){const k=[LIVE.gameId,LIVE.idx,LIVE.phase,LIVE.paused,LIVE.el].join(":");if(k!==RC_K){RC_K=k;RC_AT=performance.now()}
   return {left:LIVE.T-((LIVE.el||0)+(LIVE.paused||LIVE.phase!=="q"?0:performance.now()-RC_AT))/1000,ms:Math.round((LIVE.el||0)+performance.now()-RC_AT)}}
 function rcRank(pos){const h=RC_HIST;if(!h)return null;let ahead=0,tot=0;h.forEach((c,p)=>{tot+=c;if(p>pos)ahead+=c});return [ahead+1,Math.max(tot,ahead+1)]}
-function rcDraw(){if(!$("rcQ")||!LIVE||LIVE.status!=="race")return;raLoad();const goal=LIVE.goal||20,i=LIVE.idx,q=LIVE.qs[i],shown=LIVE.phase==="rev",me=raceCalc(RA,i,shown),x=RA[i],ck=rcClock();
+function rcInfo(me){if(!$("rcInfo"))return;me=me||raceCalc(RA,LIVE.idx,LIVE.phase==="rev");
+  const r=rcRank(me.pos);
+  $("rcInfo").innerHTML=`<div class="rc-box rc-me">${avOk(ME.av)?avPic(ME.av):""}<div><small>อันดับปัจจุบัน</small><b>${r?`#${r[0]}<i> / ${r[1]}</i>`:"—"}</b></div><span class="rc-sep"></span><span class="rc-target" aria-hidden="true">🎯</span><div><small>คะแนนสะสม</small><b>${me.s}<i> แต้ม</i></b></div></div>
+    <div class="rc-box rc-rule"><span><em class="up">▲</em>ตอบถูก: เดินหน้า <b>1</b> ช่อง</span><span><em class="dn">▼</em>ตอบผิด/ไม่ทัน: ถอยหลัง <b>1</b> ช่อง</span></div>`;}
+function rcDraw(){if(!$("rcQ")||!LIVE||LIVE.status!=="race")return;raLoad();const goal=LIVE.goal||20,i=LIVE.idx,q=RQ(i),shown=LIVE.phase==="rev",me=raceCalc(RA,i,shown),x=RA[i],ck=rcClock();
   const done=me.fin>=0&&me.fin<i||(me.fin===i&&Array.isArray(x)&&me.fin>=0&&false);
   $("rcRoad").style.setProperty("--p",me.pos);
   $("rcRoad").innerHTML=`<span class="rc-gate s">START</span><span class="rc-gate f">FINISH</span>
     <div class="rc-car"><span class="rc-bub">คุณอยู่ที่<br><b>ช่อง ${me.pos} / ${goal}</b></span>${carHtml(ME.av,PID,ME.cc)}</div>
     <div class="rc-cells">${Array.from({length:goal},(_,k)=>`<i class="${k+1===me.pos?"cur":""}">${k+1}</i>`).join("")}</div>`;
-  const r=rcRank(me.pos);
-  $("rcInfo").innerHTML=`<div class="rc-box rc-me">${avOk(ME.av)?avPic(ME.av):""}<div><small>อันดับปัจจุบัน</small><b>${r?`#${r[0]}<i> / ${r[1]}</i>`:"—"}</b></div><span class="rc-sep"></span><span class="rc-target" aria-hidden="true">🎯</span><div><small>คะแนนสะสม</small><b>${me.s}<i> แต้ม</i></b></div></div>
-    <div class="rc-box rc-rule"><span><em class="up">▲</em>ตอบถูก: เดินหน้า <b>1</b> ช่อง</span><span><em class="dn">▼</em>ตอบผิด/ไม่ทัน: ถอยหลัง <b>1</b> ช่อง</span></div>`;
+  rcInfo(me);
   if(me.fin>=0&&(me.fin<i||!Array.isArray(x)||shown)&&me.pos>=goal&&me.fin!==i){$("rcQ").innerHTML=`<div class="rdone"><b>🏁 เข้าเส้นชัยแล้ว!</b><span>${me.s} แต้ม · รอจนจบการแข่งขัน</span></div>`;return}
   const ans=Array.isArray(x),ok=ans&&x[0]===q.c;
-  $("rcQ").innerHTML=`<div class="rc-qhead"><span class="rc-qn"><em aria-hidden="true">⚡</em>ข้อที่ ${i+1} / ${LIVE.qn}</span><span class="rc-qt">${LIVE.paused?"⏸ พักเกม":shown?"เฉลย":`⏱ เหลือเวลา <b id="rcQt">${Math.max(0,Math.ceil(ck.left))}</b> วินาที`}</span></div>
+  $("rcQ").innerHTML=`<div class="rc-qhead"><span class="rc-qn"><em aria-hidden="true">⚡</em>ข้อที่ ${i+1}</span><span class="rc-qt">${LIVE.paused?"⏸ พักเกม":shown?"เฉลย":`⏱ เหลือเวลา <b id="rcQt">${Math.max(0,Math.ceil(ck.left))}</b> วินาที`}</span></div>
     ${q.img?`<img class="qimg" src="${imgSrc(q.img)}" alt="">`:""}<p class="rc-qtext">${esc(q.q)}</p>
     <div class="rc-opts" id="rcPick">${q.o.map((t,k)=>`<button type="button" class="${ans||shown?(k===q.c&&(ans||shown)?"ok":ans&&k===x[0]?"ng":"dim"):""}" data-k="${k}"${ans||shown||LIVE.paused?" disabled":""}><b>${KEYS[k]}</b><span>${esc(t)}</span></button>`).join("")}</div>
     ${ans?`<div class="rfb ${ok?"ok":"ng"}">${ok?(me.pos>=goal?"🏁 เข้าเส้นชัย!":"ถูกต้อง! เดินหน้า 1 ช่อง 🚀")+` +${10+Math.max(0,Math.ceil((LIVE.T*1000-x[1])/1000))} แต้ม`:"ผิด · "+(me.pos>0||me.w>0?"ถอยหลัง 1 ช่อง":"ถอยหลัง 1 ช่อง")}</div>`:shown?`<div class="rfb ng">ตอบไม่ทัน · ถอยหลัง 1 ช่อง</div>`:""}`;
@@ -2016,10 +2017,10 @@ function rcDraw(){if(!$("rcQ")||!LIVE||LIVE.status!=="race")return;raLoad();cons
 function rcPick(k){if(!LIVE||LIVE.status!=="race"||LIVE.phase!=="q"||LIVE.paused)return;raLoad();const i=LIVE.idx;if(Array.isArray(RA[i]))return;
   const before=raceCalc(RA,i-1,true);if(before.fin>=0)return;const ck=rcClock();if(ck.left<=0)return;
   RA[i]=[k,Math.min(ck.ms,LIVE.T*1000)];lsSet("lq-race-"+LIVE.gameId,RA);CAP.room.presence({ra:RA}).catch(()=>{});
-  const ok=k===LIVE.qs[i].c;if(ok){PARTY.SFX.right()}else{PARTY.SFX.wrong();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+  const ok=k===RQ(i).c;if(ok){PARTY.SFX.right()}else{PARTY.SFX.wrong();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
   rcDraw();if(ok&&raceCalc(RA,i,true).fin===i){PARTY.SFX.fanfare();PARTY.confetti(160)}}
 UPD["p-race"]=()=>{const k=[LIVE.idx,LIVE.phase,LIVE.paused].join(":");if(k!==UPD["p-race"].k){UPD["p-race"].k=k;rcDraw()}};
-window.LQ_gotRank=d=>{if(!Array.isArray(d))return;RC_HIST=d;if(liveView==="p-race")rcDraw()};
+window.LQ_gotRank=d=>{if(!Array.isArray(d))return;RC_HIST=d;if(liveView==="p-race"&&LIVE&&LIVE.status==="race"){raLoad();rcInfo()}};
 // clocks; the host moves the race on by itself
 let rcCast=0;
 setInterval(()=>{if(!LIVE||LIVE.mode!=="race"||LIVE.status!=="race")return;
@@ -2032,7 +2033,7 @@ setInterval(()=>{if(!LIVE||LIVE.mode!=="race"||LIVE.status!=="race")return;
   if(LIVE.paused||raceBusy)return;
   const racing=rows.filter(r=>!r.off&&r.fin<0);
   if(LIVE.phase==="q"&&(t<=0||(racing.length&&racing.every(r=>r.answered))))raceW({phase:"rev",revAt:Date.now()});
-  else if(LIVE.phase==="rev"&&Date.now()-(LIVE.revAt||0)>=3000){if(rows.length&&rows.every(r=>r.off||r.fin>=0))raceEnd();else raceAdvance()}},250);
+  else if(LIVE.phase==="rev"&&Date.now()-(LIVE.revAt||0)>=3000){if(rows.some(r=>r.fin>=0))raceEnd();else raceAdvance()}},250);
 
 // =====================================================================
 // QUESTION EDITOR
