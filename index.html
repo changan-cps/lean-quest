@@ -674,6 +674,166 @@ body.party[data-stage="h-end"] .end-h{font-size:clamp(34px,4vw,56px);text-align:
 #lvPodium:not(:empty)~#lvBoard .board:not(.rest) .brow:nth-child(-n+3) .sc{color:#fff;background:#c2183b}
 #lvPodium:not(:empty)~#lvBoard .board:not(.rest) .brow:nth-child(2) .sc{background:#3a2fc0}
 #lvPodium:not(:empty)~#lvBoard .board:not(.rest) .brow:nth-child(3) .sc{background:#b8480f}
+/* S05 race: each phone runs its own questions; correct = 1 box forward, wrong = 1 box back, 15 boxes to the finish */
+.car{position:relative;display:inline-block;width:var(--cw,64px);aspect-ratio:120/56;flex:none}
+.car svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.car-av{position:absolute;left:47%;top:3%;width:27%;aspect-ratio:1}
+.car-av .cav{display:block;width:100%;height:100%;margin:0;box-shadow:0 0 0 2px #fff}
+.rtrack{--cw:62px;position:relative;height:60px;border-radius:12px;background:#3d4252;box-shadow:inset 0 -6px 0 #2b2f3b;overflow:hidden}
+.rtrack .rcells{position:absolute;inset:auto 0 8px 0;height:26px;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;padding:0 2px}
+.rtrack .rcells i{display:grid;place-items:center;border-radius:4px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.75);font:700 9px/1 var(--f-mono);font-style:normal}
+.rtrack .rcells i.on{background:rgba(255,216,77,.85);color:#3d2a00}
+.rtrack .rcells i:last-child{background:repeating-conic-gradient(#fff 0 25%,#1b1f27 0 50%) 0 0/10px 10px;color:transparent}
+.rtrack .car{position:absolute;bottom:14px;left:calc((100% - var(--cw)) * var(--p));transition:left .55s cubic-bezier(.3,1.4,.6,1)}
+.race-me{display:grid;gap:12px}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rtime{font:700 22px/1 var(--f-mono);padding:6px 12px;border-radius:99px;background:#1b1f27;color:#fff}
+.rtime.low{background:#c2183b}
+.rstat{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.rstat b{font-size:22px}
+.rq{display:grid;gap:12px}
+.rq .tiles button.ok{outline:4px solid #2fbf6b;outline-offset:2px}
+.rq .tiles button.ng{opacity:.45}
+.rfb{border-radius:14px;padding:12px 14px;font-weight:700;text-align:center;font-size:20px}
+.rfb.ok{background:#e3f8ec;color:#11683a}.rfb.ng{background:#fde7ea;color:#9b1029}
+.rdone{text-align:center;display:grid;gap:8px;justify-items:center;padding:12px 0}
+.rdone b{font-size:30px}
+.rc-wrap{display:grid;gap:10px;padding:12px;border-radius:22px;color:#fff;background:radial-gradient(120% 60% at 50% 0,#2f7cf6 0,transparent 60%),linear-gradient(180deg,#0d47b8,#0a2f80);box-shadow:0 10px 30px rgba(6,22,70,.45)}
+.rc-road{--p:0;position:relative;height:136px;padding:0 6px}
+.rc-gate{position:absolute;bottom:42px;z-index:1;padding:3px 9px;border-radius:8px;font:800 12px/1.2 inherit;letter-spacing:.06em;color:#fff;background:#1b2a55;box-shadow:0 0 0 2px #fff}
+.rc-gate::after{content:"";position:absolute;left:50%;top:100%;width:6px;height:6px;margin-left:-3px;background:#fff}
+.rc-gate.s{left:2px}.rc-gate.f{right:2px;background:#d81b3b}
+.rc-cells{position:absolute;left:6px;right:6px;bottom:6px;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:1px;padding:4px 3px;border-radius:12px;background:#0b2a66;box-shadow:inset 0 0 0 2px #4f8ef7}
+.rc-cells i{display:grid;place-items:center;height:26px;border-radius:5px;background:#eaf1ff;color:#13306e;font:800 9px/1 inherit;font-style:normal;letter-spacing:-.08em;box-shadow:inset 0 -2px 0 #b9cbef;overflow:hidden}
+.rc-cells i:nth-child(n+10){font-size:7.5px}
+.rc-cells i.cur{background:#ffd84d;color:#3d2a00;box-shadow:0 0 0 2px #fff,0 0 12px #ffd84d}
+.rc-car{position:absolute;bottom:40px;z-index:3;left:calc(11px + (100% - 22px) * (max(var(--p),.5) - .5) / 20);transform:translateX(-50%);transition:left .55s cubic-bezier(.3,1.4,.6,1);display:grid;justify-items:center}
+.rc-car .car{--cw:64px}
+.rc-bub{position:relative;margin-bottom:4px;padding:3px 9px;border-radius:10px;background:#d81b3b;color:#fff;font-size:11px;line-height:1.25;text-align:center;white-space:nowrap;box-shadow:0 0 0 2px #fff;transform:translateX(calc((10 - var(--p)) * 2.2px))}
+.rc-bub b{font-size:14px}
+.rc-info{display:grid;gap:8px}
+.rc-box{border-radius:14px;padding:8px 10px;background:rgba(5,25,80,.55);box-shadow:inset 0 0 0 1.5px rgba(120,170,255,.6)}
+.rc-me{display:flex;align-items:center;justify-content:space-around;gap:10px;min-width:0}
+.rc-me .cav{font-size:22px;flex:none}
+.rc-me small{display:block;font-size:11px;color:#bcd3ff;line-height:1.3}
+.rc-me b{font-size:20px;color:#ffe066;line-height:1.1;white-space:nowrap}.rc-me b i{font-style:normal;font-size:12px;color:#fff}
+.rc-sep{width:1px;align-self:stretch;background:rgba(255,255,255,.3)}
+.rc-target{font-size:18px}
+.rc-rule{display:flex;flex-wrap:wrap;justify-content:space-around;gap:2px 12px;font-size:12px;line-height:1.35;padding:6px 10px}
+.rc-rule em{display:inline-block;width:14px;font-style:normal;background:none;padding:0;border:0}.rc-rule .up{color:#43e07d}.rc-rule .dn{color:#ff5a6e}.rc-rule b{color:#ffe066}
+.rc-qcard{display:grid;gap:10px;padding:12px;border-radius:18px;background:linear-gradient(180deg,#1557d6,#0e3fa8);box-shadow:inset 0 0 0 2px #5d9bff}
+.rc-qhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rc-qn{padding:4px 12px;border-radius:99px;background:#0a2a6b;font-weight:800;font-size:15px;box-shadow:inset 0 0 0 1.5px #5d9bff}.rc-qn em{font-style:normal;color:#ffd84d;margin-right:4px}
+.rc-qt{padding:4px 12px;border-radius:99px;background:#0a2a6b;font-size:13px;box-shadow:inset 0 0 0 1.5px #5d9bff}.rc-qt b{font-size:20px;color:#ffe066}
+.rc-qtext{margin:0;padding:14px 12px;border-radius:14px;background:#fff;color:#0f1f4d;font-weight:800;font-size:19px;line-height:1.45;text-align:center}
+.rc-opts{display:grid;gap:8px}
+.rc-opts button{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 14px 6px 8px;border:0;border-radius:99px;background:linear-gradient(180deg,#fff,#e6efff);color:#0f1f4d;font:inherit;font-weight:700;font-size:16px;text-align:left;cursor:pointer;box-shadow:0 0 0 2px #8fb6ff,0 3px 0 #6c95e0}
+.rc-opts button b{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px;background:radial-gradient(circle at 35% 30%,#5aa2ff,#1546b8);box-shadow:0 0 0 2px #fff}
+.rc-opts button:active{transform:translateY(2px)}
+.rc-opts button.ok{box-shadow:0 0 0 4px #2fbf6b;background:#e3f8ec}.rc-opts button.ok b{background:#2fbf6b}
+.rc-opts button.ng{box-shadow:0 0 0 4px #e5384f;background:#fde7ea}.rc-opts button.ng b{background:#e5384f}
+.rc-opts button.dim{opacity:.5}
+.rc-qcard .rdone{color:#fff}
+.rh-wrap{display:grid;gap:14px;padding:16px;border-radius:24px;color:#fff;background:radial-gradient(80% 50% at 30% 0,rgba(47,124,246,.55),transparent 70%),linear-gradient(180deg,#0b2f7d,#071d52)}
+.rh-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.rh-brand{display:grid;justify-items:start}
+.rh-brand b{font-size:clamp(34px,4vw,56px);font-weight:900;font-style:italic;line-height:1;letter-spacing:-.02em;text-shadow:0 3px 0 #0a2a6b}.rh-brand b span{color:#ffd23f}
+.rh-brand i{margin-top:4px;padding:4px 18px;border-radius:10px;background:linear-gradient(180deg,#ff3b55,#c2102e);font-weight:800;font-size:18px;transform:skewX(-8deg);box-shadow:0 0 0 2px #fff}
+.rh-slogan{margin:0;font-style:italic;font-weight:800;font-size:clamp(18px,2vw,26px);line-height:1.3;text-align:right}.rh-slogan b{color:#ffe066}
+.rh-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:16px;align-items:start}
+.rh-main,.rh-side{display:grid;gap:12px}
+.rh-panel{position:relative;padding:44px 14px 14px;border-radius:20px;background:rgba(10,40,110,.65);box-shadow:inset 0 0 0 2px #3f86ff,0 0 24px rgba(63,134,255,.35)}
+.rh-tag{position:absolute;left:14px;top:-14px;margin:0;display:flex;align-items:center;gap:8px;padding:6px 18px;border-radius:99px;font-size:18px;font-weight:800;background:linear-gradient(180deg,#1f5fe0,#103b9e);box-shadow:0 0 0 2px #5d9bff}
+.rh-tag.gold{background:linear-gradient(180deg,#1b2a55,#0e1c44);box-shadow:0 0 0 2px #ffd23f}
+.rh-tag.sm{position:static;display:inline-flex;font-size:14px;padding:3px 14px;margin-bottom:6px}
+.rh-live{width:10px;height:10px;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.35);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.3}}
+.rh-road{--n:20;position:relative;height:262px;margin-top:6px}
+.rh-gate{position:absolute;bottom:64px;z-index:1;padding:5px 12px;border-radius:10px 10px 0 0;font-weight:900;font-size:16px;letter-spacing:.04em;background:#1b2a55;box-shadow:0 0 0 3px #fff}
+.rh-gate::before,.rh-gate::after{content:"";position:absolute;top:100%;width:9px;height:8px;background:repeating-linear-gradient(180deg,#fff 0 8px,#1b1f27 8px 16px)}
+.rh-gate::before{left:0}.rh-gate::after{right:0}
+.rh-gate.s{left:0}.rh-gate.f{right:0;background:#d81b3b}
+.rh-cells{position:absolute;left:0;right:0;bottom:6px;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;padding:8px;border-radius:16px;background:#0b2a66;box-shadow:inset 0 0 0 2px #4f8ef7,0 8px 0 #071d52}
+.rh-cells i{display:grid;place-items:center;height:40px;border-radius:8px;background:linear-gradient(180deg,#fff,#d7e4ff);color:#13306e;font:900 18px/1 inherit;font-style:italic;box-shadow:inset 0 -3px 0 #a9bfea}
+.rh-cells i.c1{background:linear-gradient(180deg,#fff3a0,#f6c21b);color:#3d2a00;box-shadow:0 0 0 3px #fff,0 0 16px #ffd23f}
+.rh-cells i.c2{background:linear-gradient(180deg,#d9ecff,#6fb1ff);box-shadow:0 0 0 3px #fff}
+.rh-cells i.c3{background:linear-gradient(180deg,#ffe2c4,#f0a35c);color:#4a1d00;box-shadow:0 0 0 3px #fff}
+.rh-cars{position:absolute;inset:0 0 58px 0}
+.rh-car{--o:0;position:absolute;bottom:0;z-index:2;display:grid;justify-items:center;left:calc(8px + (100% - 16px) * (max(var(--p),.5) - .5) / 20 + var(--o) * 44px);transform:translateX(-50%);transition:left .7s cubic-bezier(.3,1.3,.6,1)}
+.rh-car .car{--cw:124px}
+.rh-car.r1{z-index:5}.rh-car.r2{z-index:4}.rh-car.r3{z-index:3}
+.rh-bub{position:relative;margin-bottom:8px;padding:6px 12px;border-radius:16px;font-weight:800;font-size:15px;line-height:1.3;text-align:center;white-space:nowrap;background:#8a2a10;box-shadow:0 0 0 3px #fff}
+.rh-bub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-8px;border:8px solid transparent;border-top-color:#fff}
+.rh-bub b{color:#ffe066}.rh-bub em{position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:28px;font-style:normal}
+.rh-car.r1 .rh-bub{background:#d81b3b;font-size:17px;margin-bottom:40px}.rh-car.r2 .rh-bub{background:#1f4fb0;margin-bottom:20px}.rh-car.r3 .rh-bub{margin-bottom:8px}
+.rh-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rh-stats>div{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:10px 14px;border-radius:16px;background:rgba(10,40,110,.65);box-shadow:inset 0 0 0 2px #3f86ff}
+.rh-stats span{grid-row:span 2;font-size:30px}.rh-stats small{font-size:14px;color:#cfe0ff}.rh-stats b{font-size:clamp(20px,2vw,28px);color:#ffe066;line-height:1.1}
+.rh-q{display:grid;grid-template-columns:150px minmax(0,1fr) 180px;gap:10px;align-items:stretch}
+.rh-qn,.rh-clock{display:grid;place-items:center;align-content:center;border-radius:18px;background:rgba(10,40,110,.75);box-shadow:inset 0 0 0 2px #3f86ff}
+.rh-qn small,.rh-clock small{font-size:18px;font-weight:700}.rh-qn b{font-size:48px;line-height:1;color:#ffe066;font-style:italic}.rh-qn b i{font-size:30px;color:#fff}
+.rh-qt{padding:10px 16px;border-radius:18px;background:#fff;color:#0f1f4d;display:grid;align-content:center}
+.rh-qt p{margin:0;font-size:clamp(20px,2vw,28px);font-weight:800;line-height:1.4}.rh-qt .rh-ans{margin-top:6px;font-size:18px;color:#11683a}
+.rh-clock{--f:1;position:relative}
+.rh-clock::before{content:"";position:absolute;inset:8px;border-radius:50%;background:conic-gradient(#ffd23f calc(var(--f)*360deg),rgba(255,255,255,.15) 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%)}
+.rh-clock b{position:relative;font:900 38px/1 var(--f-mono);color:#ffe066}.rh-clock small{position:relative}
+.rh-clock.low b{color:#ff5a6e}
+.rh-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rh-btns button{min-height:60px;border:0;border-radius:16px;color:#fff;font:inherit;font-weight:800;font-size:20px;cursor:pointer;background:linear-gradient(180deg,#1f5fe0,#103b9e);box-shadow:inset 0 0 0 2px #5d9bff}
+.rh-btns button small{font-size:14px;font-weight:600;opacity:.85}
+.rh-btns button.pause{background:linear-gradient(180deg,#ff3b55,#c2102e);box-shadow:inset 0 0 0 2px #ff9aa8}
+.rh-top3{display:grid;gap:10px}
+.rh-t{display:grid;grid-template-columns:44px 40px minmax(0,1fr) 92px auto;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:99px;background:linear-gradient(90deg,#fff6c9,#ffe27a);color:#1d1b4b}
+.rh-t.r2{background:linear-gradient(90deg,#eef3ff,#bcd3ff)}.rh-t.r3{background:linear-gradient(90deg,#ffeedd,#ffc999)}
+.rh-t .cav{font-size:22px}
+.rh-t b{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rh-t .car{--cw:92px}.rh-t .car.veh{--cw:74px;justify-self:center}.rh-t .car-av{display:none}
+.rh-cup{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:900 22px/1 inherit;color:#7a1500;background:radial-gradient(circle at 35% 30%,#fff3a0,#e69c00);box-shadow:0 0 0 2px #fff}
+.rh-t.r2 .rh-cup{color:#26305c;background:radial-gradient(circle at 35% 30%,#fff,#9aa7c0)}.rh-t.r3 .rh-cup{color:#4a1d00;background:radial-gradient(circle at 35% 30%,#ffe0c0,#c8702e)}
+.rh-pill{padding:4px 12px;border-radius:99px;background:#ffd23f;color:#3d2a00;font-weight:800;font-size:15px;white-space:nowrap}.rh-t.r2 .rh-pill{background:#9cc7ff;color:#0f1f4d}.rh-t.r3 .rh-pill{background:#ffb877;color:#4a1d00}
+.rh-pill b{font-size:19px;color:inherit;overflow:visible}
+.rh-empty{margin:0;color:#cfe0ff}
+.rh-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rh-list li{display:flex;align-items:center;gap:14px;padding:5px 14px 5px 5px;border-radius:99px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px #5d9bff;font-weight:700;font-size:19px;min-width:0}
+.rh-list li b{flex:none;width:38px;height:34px;border-radius:99px;display:grid;place-items:center;background:#0a2a6b;box-shadow:inset 0 0 0 1.5px #5d9bff}
+.rh-list li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1100px){.rh-grid{grid-template-columns:1fr}.rh-q{grid-template-columns:110px minmax(0,1fr) 130px}.rh-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rh-car .car{--cw:64px}.rh-cells i{font-size:12px;height:30px}}
+@media (prefers-reduced-motion: reduce){.rh-car,.rc-car{transition:none}.rh-live{animation:none}}
+.car.veh{aspect-ratio:84/60;background:url(assets/cars.webp) 0 0/1500% 1000% no-repeat}
+.car-pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-height:min(46vh,340px);overflow-y:auto;padding:4px;border-radius:14px;background:#f6f8fd;box-shadow:inset 0 0 0 1px #d5def0;-webkit-overflow-scrolling:touch}
+.car-pick .car{--cw:100%;width:min(100%,72px)}
+.car-prev .car{--cw:72px}
+.car-pick button{display:grid;justify-items:center;align-content:center;gap:2px;padding:6px 4px;border:0;border-radius:14px;background:#eef3ff;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 2px #c9d8f7;min-height:64px}
+.car-pick button svg{width:100%;max-width:84px;height:auto;overflow:visible}
+.car-pick button small{font-size:13px;font-weight:700;color:#1d2b44}
+.car-pick button[aria-pressed="true"]{background:#fff6c9;box-shadow:inset 0 0 0 3px #f0ab12,0 4px 12px rgba(240,171,18,.35)}
+.car-hero .car{--cw:170px}
+.race-stage{display:grid;gap:16px}
+.race-stage h2{font-size:clamp(22px,2.4vw,34px)}
+.rinfo{display:flex;align-items:center;gap:14px;font-weight:700}
+.rinfo .rtime{font-size:34px;padding:8px 18px}
+.rlanes{display:grid;gap:12px;padding:16px;border-radius:20px;background:radial-gradient(120% 70% at 50% 0,#2f7cf6 0,transparent 60%),linear-gradient(180deg,#0d47b8,#0a2f80)}
+.rlane{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:14px;align-items:center}
+.rwho{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;color:#fff}
+.rwho .rb{grid-row:span 2;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 24px/1 inherit;color:#3d2a00;background:linear-gradient(180deg,#fff3b0,#f0ab12)}
+.rlane:nth-child(2) .rb{color:#1b2065;background:linear-gradient(180deg,#fff,#a9b4cd)}.rlane:nth-child(3) .rb{color:#4a1d00;background:linear-gradient(180deg,#ffe0c0,#d98341)}
+.rwho b.nm{font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rwho small{font:700 16px/1.3 var(--f-mono);color:#ffe38a}
+.rtrack.big{--cw:150px;height:118px;border-radius:16px}
+.rtrack.big .rcells{height:34px;bottom:10px}.rtrack.big .rcells i{font-size:14px}
+.rtrack.big .rcells i:last-child{background-size:14px 14px}
+.rtrack.big .car{bottom:20px}
+.rlane.empty .rtrack{opacity:.35}
+.rnext{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.rnext li{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:#f1edfd;font-weight:700;font-size:20px;min-width:0}
+.rnext li b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#3a2fc0;color:#fff;font-size:17px}
+.rnext li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rnext-h{font-size:18px;margin:0}
+.race-end{display:grid;gap:14px}
+.rme{border-radius:16px;padding:14px 16px;text-align:center;background:linear-gradient(135deg,#2fbf6b,#11683a);color:#fff;display:grid;gap:4px}
+.rme b{font-size:28px}
+@media (max-width:760px){.rlane{grid-template-columns:1fr}.rtrack.big{--cw:96px;height:84px}.rinfo .rtime{font-size:24px}.rnext li{font-size:16px}}
+@media (prefers-reduced-motion: reduce){.rtrack .car{transition:none}}
 @media (prefers-reduced-motion: reduce){.podium.sp .pod,.podium.sp .pod .blk,.qpips i.now,body.hurry::after,body.party[data-stage="h-lobby"] .bigcount{animation:none}}
 .mute-btn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px}
 @media (prefers-reduced-motion:reduce){body.party *{animation:none!important}}
@@ -1470,9 +1630,12 @@ function liveViewName(){
   if(!CAP.ready)return "wait";
   if(!CAP.db||!CAP.room)return "na";
   const st=LIVE&&LIVE.gameId?LIVE.status:"idle";
+  const race=LIVE&&LIVE.mode==="race"&&(st==="race"||st==="end");
+  if(ROLE==="host"&&race)return st==="race"?"h-race":"h-rend";
   if(ROLE==="host")return st==="idle"?"h-idle":st==="lobby"?"h-lobby":st==="question"?"h-q-"+LIVE.idx:st==="reveal"?"h-r-"+LIVE.idx:"h-end";
   if(st==="idle")return "p-none";
   if(!ME.name||ME.g!==LIVE.gameId)return "p-join";
+  if(race)return st==="race"?"p-race":"p-rend";
   return st==="lobby"?"p-lobby":st==="question"?"p-q-"+LIVE.idx:st==="reveal"?"p-r-"+LIVE.idx:"p-end";
 }
 function renderLive(force){
@@ -1503,16 +1666,18 @@ const SKEL={
   "h-idle":()=>`<div class="card" style="display:grid;gap:18px">
     <div class="notice"><b>ผู้เล่นเข้าร่วมอย่างไร</b><span>กดปุ่ม Share ของหน้านี้ แชร์ให้ผู้เข้าอบรม (ต้องล็อกอิน claude.ai) แล้วให้เปิดแท็บ “Live Quiz” บนมือถือ ใส่ชื่อเล่นแล้วรอเริ่มเกม</span></div>
     <div class="setup">
+      <label class="field">รูปแบบเกม<select id="lvMode"><option value="quiz">Live Quiz · ทุกคนตอบข้อเดียวกัน</option><option value="race">🏎️ แข่งรถ · ตอบไวเดินหน้า (สูงสุด 200 คน)</option></select></label>
       <label class="field">ชุดข้อสอบ<select id="lvSrc">${sourceOptions()}</select></label>
       <label class="field">ชื่อการสอบ (ไม่บังคับ)<input id="lvTitle" maxlength="60" placeholder="เว้นว่าง = ใช้ชื่อชุดข้อสอบ"></label>
-      <label class="field">เวลาต่อข้อ<select id="lvT"><option value="10">10 วินาที</option><option value="20" selected>20 วินาที</option><option value="30">30 วินาที</option><option value="45">45 วินาที</option></select></label>
+      <label class="field" id="lvQnF" hidden>จำนวนข้อ<select id="lvQn"><option value="25">25 ข้อ</option><option value="30" selected>30 ข้อ</option><option value="40">40 ข้อ</option><option value="50">50 ข้อ</option></select></label>
+      <label class="field" id="lvTF">เวลาต่อข้อ<select id="lvT"><option value="10">10 วินาที</option><option value="15">15 วินาที</option><option value="20" selected>20 วินาที</option><option value="30">30 วินาที</option><option value="45">45 วินาที</option></select></label>
       <button class="btn go" id="lvOpen">เปิดห้อง Live</button>
     </div>
-    <p class="label">คะแนน: ตอบถูกได้สูงสุด 1,000 คะแนน ยิ่งตอบเร็วยิ่งได้มาก (ตอบตอนหมดเวลาพอดีได้ 500)</p>
+    <p class="label" id="lvRule">คะแนน: ตอบถูกได้สูงสุด 1,000 คะแนน ยิ่งตอบเร็วยิ่งได้มาก (ตอบตอนหมดเวลาพอดีได้ 500)</p>
     <span class="msg" id="lvMsg"></span>
     <div class="actions"><button type="button" class="btn ghost small" id="lvMake">✏️ ออกข้อสอบเอง (สร้าง / แก้ไขชุดข้อสอบ)</button><span class="label" style="text-transform:none;letter-spacing:0">${BANK.sets.length?`มีข้อสอบที่ออกเอง ${BANK.sets.length} ชุด`:"ยังไม่มีข้อสอบที่ออกเอง"}</span></div></div>`,
   "h-lobby":()=>`<div class="card stage-lobby">
-    <div class="lobby-hero"><div><span class="label">${esc(LIVE.title)} · ${LIVE.qs.length} ข้อ · ${LIVE.T} วินาที/ข้อ</span><h2>เข้าร่วมเลย! สแกน QR หรือใส่รหัสห้องด้านบน</h2><p class="lobby-sub">ยิ่งตอบเร็ว ยิ่งได้คะแนนมาก · ใครจะได้มงกุฎ 👑 วันนี้?</p></div>
+    <div class="lobby-hero"><div><span class="label">${esc(LIVE.title)} · ${LIVE.mode==="race"?`🏎️ แข่งรถ · ${LIVE.goal} ช่อง · ${LIVE.qn} ข้อ · ${LIVE.T} วินาที/ข้อ`:`${LIVE.qs.length} ข้อ · ${LIVE.T} วินาที/ข้อ`}</span><h2>เข้าร่วมเลย! สแกน QR หรือใส่รหัสห้องด้านบน</h2><p class="lobby-sub">${LIVE.mode==="race"?"ตอบถูก รถเดินหน้า 1 ช่อง · ตอบผิดหรือตอบไม่ทัน 15 วินาที ถอย 1 ช่อง · ใครถึงเส้นชัยก่อนชนะ 🏁":"ยิ่งตอบเร็ว ยิ่งได้คะแนนมาก · ใครจะได้มงกุฎ 👑 วันนี้?"}</p></div>
       <div class="lobby-count"><div class="bigcount" id="lvCount">0</div><span class="label">ผู้เล่นพร้อมแล้ว</span></div></div>
     <div class="players" id="lvPlayers"></div>
     <div class="actions"><button class="btn go big" id="lvStart">เริ่มเกม →</button><button class="btn ghost" id="lvClose">ปิดห้อง</button></div></div>`,
@@ -1534,15 +1699,16 @@ const SKEL={
     <div class="actions"><button class="btn go" id="lvXls">⬇ ดาวน์โหลดคะแนน (Excel)</button><button class="btn ghost" id="lvAgain">เล่นใหม่ (ชุดอื่น)</button><button class="btn ghost" id="lvClose">ปิดห้อง</button></div></div>`,
   "p-none":()=>`<div class="notice"><b>ยังไม่มีห้อง Live ที่เปิดอยู่</b><span>เมื่อผู้จัดเปิดห้อง หน้านี้จะเปลี่ยนให้ใส่ชื่อเข้าร่วมเองอัตโนมัติ ระหว่างรอ ลองเล่นแบบเดี่ยวที่แท็บ “เล่นเกม” ได้</span></div>`,
   "p-join":()=>`<div class="card" style="display:grid;gap:14px;max-width:480px">
-    <span class="label">${esc(LIVE.title)}</span><h2 style="font-size:26px">เข้าร่วม Live Quiz</h2>
+    <span class="label">${esc(LIVE.title)}</span><h2 style="font-size:26px">${LIVE.mode==="race"?"เข้าร่วมแข่งรถ 🏎️":"เข้าร่วม Live Quiz"}</h2>
     <form id="lvJoin" style="display:grid;gap:12px"><label class="field">ชื่อเล่น (แสดงในตารางอันดับ)<input id="lvName" maxlength="20" required value="${esc(ME.name)}" autocomplete="nickname"></label>
-    <div style="display:grid;gap:8px"><span class="label">1. เลือกเพศ</span><div class="av-g" id="avG" role="group" aria-label="เลือกเพศของตัวละคร"><button type="button" data-g="m">👦 ชาย</button><button type="button" data-g="f">👧 หญิง</button></div></div>
-    <div id="avBox" style="display:grid;gap:8px" hidden></div>
+    ${LIVE.mode==="race"?`<div style="display:grid;gap:8px"><span class="label">เลือกรถของคุณ (เลื่อนดูได้ ${CAR_N+1} แบบ)</span><div class="car-pick" id="carPick" role="group" aria-label="เลือกรถ"><button type="button" data-c="${CAR_S05}" aria-label="รถ SUV สีขาว" aria-pressed="false">${carHtml("",PID,CAR_S05)}</button>${Array.from({length:CAR_N},(_,i)=>`<button type="button" data-c="${i}" aria-label="รถแบบที่ ${i+1}" aria-pressed="false">${carHtml("",PID,i)}</button>`).join("")}</div></div>`
+    :`<div style="display:grid;gap:8px"><span class="label">1. เลือกเพศ</span><div class="av-g" id="avG" role="group" aria-label="เลือกเพศของตัวละคร"><button type="button" data-g="m">👦 ชาย</button><button type="button" data-g="f">👧 หญิง</button></div></div>
+    <div id="avBox" style="display:grid;gap:8px" hidden></div>`}
     <div class="av-join"><p class="msg" id="avMsg" role="status"></p><span id="avPrev"></span><button class="btn go" type="submit">เข้าร่วม →</button></div></form></div>`,
   "p-lobby":()=>`<div class="card" style="display:grid;gap:14px;text-align:center;justify-items:center">
-    <span class="label">${esc(LIVE.title)}</span>${avOk(ME.av)?avPic(ME.av,"hero"):""}<h2 style="font-size:28px">สวัสดี ${esc(ME.name)}</h2><p>เข้าร่วมแล้ว รอผู้จัดเริ่มเกม</p>
+    <span class="label">${esc(LIVE.title)}</span>${LIVE.mode==="race"?`<span class="car-hero">${carHtml("",PID,ME.cc)}</span>`:avOk(ME.av)?avPic(ME.av,"hero"):""}<h2 style="font-size:28px">สวัสดี ${esc(ME.name)}</h2><p>เข้าร่วมแล้ว รอผู้จัดเริ่มเกม</p>${LIVE.mode==="race"?`<p class="label" style="text-transform:none;letter-spacing:0">ตอบถูก รถเดินหน้า 1 ช่อง · ตอบผิด ถอย 1 ช่อง · ถึงช่อง ${LIVE.goal} ก่อนชนะ</p>`:""}
     <div><div class="bigcount" id="lvCount">0</div><span class="label">ผู้เล่นในห้อง</span></div>
-    <button class="btn ghost small" id="lvRename">เปลี่ยนชื่อ / ตัวละคร</button></div>`,
+    <button class="btn ghost small" id="lvRename">${LIVE.mode==="race"?"เปลี่ยนชื่อ / รถ":"เปลี่ยนชื่อ / ตัวละคร"}</button></div>`,
   "p-q":()=>{const lq=LIVE.qs[LIVE.idx];return `<div class="card">
     <div class="lq-bar"><span class="label">ข้อ ${LIVE.idx+1}/${LIVE.qs.length}</span><span class="lq-timer" id="lvTimer">${LIVE.T}</span></div>
     ${qHtml(lq)}${lq.m?`<p class="multi-tag">✅ เลือกได้หลายข้อ แล้วกด “ส่งคำตอบ” · ต้องเลือกให้ครบทุกข้อที่ถูก</p>`:""}
@@ -1572,13 +1738,16 @@ function avBind(){
   prev();gender(avOk(ME.av)?ME.av[0]:"");
 }
 const BIND={
-  "h-idle":()=>{$("lvOpen").onclick=hostOpen;$("lvSrc").onchange=$("lvTitle").oninput=netTitle;$("lvMake").onclick=()=>goTab("editor");if(window.TR_applyPreset)TR_applyPreset();
+  "h-idle":()=>{$("lvOpen").onclick=hostOpen;$("lvSrc").onchange=$("lvTitle").oninput=netTitle;$("lvMode").onchange=raceMode;if(window.LQ_MODE){$("lvMode").value=LQ_MODE;window.LQ_MODE=null}raceMode();$("lvMake").onclick=()=>goTab("editor");if(window.TR_applyPreset)TR_applyPreset();
     if(window.LQ_LASTSET){const s=$("lvSrc"),v="custom:"+window.LQ_LASTSET;if([...s.options].some(o=>o.value===v))s.value=v;window.LQ_LASTSET=null}},
-  "h-lobby":()=>{$("lvStart").onclick=()=>hostStartQ(0);$("lvClose").onclick=hostClose},
+  "h-lobby":()=>{$("lvStart").onclick=()=>LIVE.mode==="race"?raceStart():hostStartQ(0);$("lvClose").onclick=hostClose},
   "h-q":()=>{$("lvReveal").onclick=hostReveal},
   "h-r":()=>{$("lvXls").onclick=e=>exportLive(e.currentTarget);$("lvNext").onclick=()=>LIVE.idx<LIVE.qs.length-1?hostStartQ(LIVE.idx+1):hostWrite({status:"end"})},
   "h-end":()=>{$("lvAgain").onclick=hostClose;$("lvClose").onclick=hostClose;$("lvXls").onclick=e=>exportLive(e.currentTarget)},
-  "p-join":()=>{avBind();$("lvJoin").onsubmit=e=>{e.preventDefault();const n=$("lvName").value.trim().slice(0,20);if(!n)return;if(!avOk(ME.av)){$("avMsg").textContent=$("avBox").hidden?"เลือกเพศก่อน แล้วเลือกรูปตัวละคร":"แตะเลือกรูปตัวละครก่อนเข้าร่วม";return}ME.name=n;lsSet("lq-name",n);joinGame()}},
+  "p-join":()=>{if(LIVE.mode==="race"){const pk=$("carPick"),mark=()=>pk.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.c===ME.cc)));
+    ME.cc=lsGet("lq-car",-1);mark();if(ME.cc>=0){$("avPrev").innerHTML=`<span class="car-prev">${carHtml("",PID,ME.cc)}</span>`;const on=pk.querySelector('[aria-pressed="true"]');if(on)pk.scrollTop=on.offsetTop-pk.offsetTop-70}pk.onclick=e=>{const b=e.target.closest("button");if(!b)return;ME.cc=+b.dataset.c;lsSet("lq-car",ME.cc);$("avMsg").textContent="";$("avPrev").innerHTML=`<span class="car-prev">${carHtml("",PID,ME.cc)}</span>`;mark();PARTY.SFX.pop()};
+    $("lvJoin").onsubmit=e=>{e.preventDefault();const n=$("lvName").value.trim().slice(0,20);if(!n)return;if(!(ME.cc>=0)){$("avMsg").textContent="แตะเลือกรถก่อนเข้าร่วม";return}$("avPrev").innerHTML="";if(!avOk(ME.av))ME.av=avAuto(n);ME.name=n;lsSet("lq-name",n);joinGame()};return}
+  avBind();$("lvJoin").onsubmit=e=>{e.preventDefault();const n=$("lvName").value.trim().slice(0,20);if(!n)return;if(!avOk(ME.av)){$("avMsg").textContent=$("avBox").hidden?"เลือกเพศก่อน แล้วเลือกรูปตัวละคร":"แตะเลือกรูปตัวละครก่อนเข้าร่วม";return}ME.name=n;lsSet("lq-name",n);joinGame()}},
   "p-lobby":()=>{$("lvRename").onclick=()=>{ME.g=null;renderLive(true)}},
   "p-q":()=>{const lq=LIVE.qs[LIVE.idx];$("lvPick").querySelectorAll("button").forEach(b=>b.onclick=()=>lq.m?playerToggle(+b.dataset.k):playerPick(+b.dataset.k));if($("lvSubmit"))$("lvSubmit").onclick=()=>playerPick((MSEL.i===LIVE.idx&&MSEL.g===LIVE.gameId?MSEL.s:[]).slice().sort((a,b)=>a-b))}
 };
@@ -1616,7 +1785,7 @@ function tilesResult(withCounts,rows,myPick){
 }
 const LAUREL='<svg class="lau" viewBox="-60 -60 120 120" aria-hidden="true">'+[1,-1].map(d=>Array.from({length:9},(_,i)=>{const a=(150-i*14.5)*Math.PI/180,x=d*Math.sin(a)*51,y=-Math.cos(a)*51,r=d*(150-i*14.5)-90+d*90;return [16,-24].map(t=>`<ellipse rx="3.3" ry="7.6" fill="${t>0?"#ffd84d":"#ffc21a"}" stroke="#b97700" stroke-width=".7" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(r-90+(d>0?-90:-90)+t*d*1.6).toFixed(1)}) translate(${t>0?3:-3} 0)"/>`).join("")}).join("")).join("")+'</svg>';
 const medal=n=>`<svg class="med" viewBox="0 0 40 54" aria-hidden="true"><path d="M9 30L4 52l8-4 6 6 3-22zM31 30l5 22-8-4-6 6-3-22z" fill="${n===2?"#2f49d1":"#d6203a"}" stroke="#fff" stroke-width="1"/><circle cx="20" cy="20" r="19" style="fill:var(--mb)" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="20" r="14.5" style="fill:var(--mt)"/><text x="20" y="27.5" text-anchor="middle" font-size="22" font-weight="800" style="fill:var(--mk);font-family:inherit">${n}</text></svg>`;
-function podSteps(top,order,cls){return `<div class="podium pz n${top.length} ${cls}">${order.map(i=>`<div class="pod p${i+1}"><span class="av">${i===0?LAUREL:""}${avOf(top[i])}</span><span class="rb">${medal(i+1)}<span class="nm">${esc(top[i].name)}</span></span><div class="blk"><span class="num">${top[i].score.toLocaleString()}</span></div></div>`).join("")}</div>`}
+function podSteps(top,order,cls){return `<div class="podium pz n${top.length} ${cls}">${order.map(i=>`<div class="pod p${i+1}"><span class="av">${i===0?LAUREL:""}${avOf(top[i])}</span><span class="rb">${medal(i+1)}<span class="nm">${esc(top[i].name)}</span></span><div class="blk"><span class="num">${top[i].label!=null?esc(top[i].label):top[i].score.toLocaleString()}</span></div></div>`).join("")}</div>`}
 function podiumHtml(rows){
   const top=rows.slice(0,3);if(!top.length)return "";
   const order=[1,0,2].filter(i=>top[i]);
@@ -1647,12 +1816,15 @@ const UPD={
 async function hostWrite(patch){try{await CAP.db.doc("live/state").update(patch)}catch(e){const m=$("lvMsg");if(m)m.textContent="บันทึกไม่สำเร็จ ลองอีกครั้ง"}}
 async function hostOpen(){
   const v=$("lvSrc").value.split(":"),T=+$("lvT").value;
+  if(v[0]==="allcustom"){const all=BANK.sets.flatMap(x=>x.qs||[]);const qs=prepQs(all,true);if(!qs.length){$("lvMsg").textContent="ยังไม่มีข้อสอบที่ออกเอง";return}
+    const custom=(($("lvTitle")||{}).value||"").trim().slice(0,60);return raceOpen(rid(),custom||"รวมทุกชุดข้อสอบที่ออกเอง",qs)}
   const src=v[0]==="train"?{kind:"train",id:v[1]}:v[0]==="stage"?{kind:"stage",i:+v[1]}:v[0]==="mix"?{kind:"mix",level:v[1]}:{kind:"custom",id:v.slice(1).join(":")};
   const lvl=S.level;if(v[0]==="stage")S.level=v[2];
   const info=srcInfo(src);S.level=lvl;if(!info)return;
   const qs=prepQs(info.qs,src.kind!=="custom");if(!qs.length){$("lvMsg").textContent="ชุดนี้ยังไม่มีคำถามที่สมบูรณ์";return}
   const custom=(($("lvTitle")||{}).value||"").trim().slice(0,60);if(custom)info.title=custom;
   const gameId=rid();
+  if($("lvMode").value==="race")return raceOpen(gameId,info.title,qs);
   const secret={gameId,keys:qs.map(q=>q.m?q.opts.map((o,k)=>o.ok?k:-1).filter(k=>k>=0):q.opts.findIndex(o=>o.ok)),ex:qs.map(q=>q.e||"")};
   $("lvOpen").disabled=true;$("lvMsg").textContent="กำลังเปิดห้อง…";
   try{
@@ -1676,7 +1848,7 @@ async function hostClose(){try{await CAP.db.doc("live/state").set({status:"idle"
 function joinGame(){
   if(!LIVE||!LIVE.gameId)return;
   if(ME.g!==LIVE.gameId){ME.g=LIVE.gameId;ME.ans=lsGet("lq-ans-"+LIVE.gameId,{})}
-  {const pf=lsGet("lq-sim-who",{});CAP.room.presence({g:ME.g,n:ME.name,pid:PID,av:ME.av||"",e:pf.emp||"",tm:pf.team||"",a:ME.ans}).catch(()=>{})}
+  {const pf=lsGet("lq-sim-who",{}),rc=LIVE.mode==="race"?lsGet("lq-race-"+LIVE.gameId,null):null;CAP.room.presence(Object.assign({g:ME.g,n:ME.name,pid:PID,av:ME.av||"",e:pf.emp||"",tm:pf.team||"",a:ME.ans},LIVE.mode==="race"?{ra:rc||{},cc:ME.cc>=0?ME.cc:null}:{})).catch(()=>{})}
   renderLive(true);
 }
 let MSEL={g:null,i:-1,s:[]};
@@ -1711,6 +1883,156 @@ function onLiveState(){
   const dot=document.querySelector('#tabs [data-tab="live"] .live-dot');if(dot)dot.hidden=!(LIVE&&LIVE.gameId&&LIVE.status!=="idle");
   renderLive();
 }
+
+// =====================================================================
+// S05 RACE — every phone gets the same question at the same time (picked at random from the chosen set), 15 s each.
+// Correct: the car moves 1 box forward; wrong or too late: 1 box back (never behind the start). First to box 20 wins.
+// Phones send their answers; host and phone work out the box with the same rules. The host moves to the next
+// question by itself (answer time up, or everyone answered, then 3 s showing the answer) and can pause or skip.
+// =====================================================================
+const CAR_COL=["#e9eef5","#c8102e","#1d2b44","#2a6fdb","#7b8794","#0f9d8a","#f2b705","#6b3fd4"];
+ME.cc=lsGet("lq-car",-1);
+const CAR_N=143,CAR_S05=999;// vehicles cut from the owner's sheet: assets/cars.webp, 15 across, 10 down
+const carCol=k=>{let h=0;for(const ch of String(k))h=(h*31+ch.charCodeAt(0))>>>0;return CAR_COL[h%CAR_COL.length]};
+// a compact electric SUV seen from the side (light bar in front, flush handles), facing right
+function carSvg(col){const dark=col==="#e9eef5"||col==="#f2b705";return `<svg viewBox="0 0 120 56" aria-hidden="true">
+  <ellipse cx="60" cy="52" rx="56" ry="3.5" fill="rgba(0,0,0,.35)"/>
+  <path d="M5 40Q4 29 15 27L33 24Q44 11 63 10L83 10Q96 11 105 24L113 27Q118 29 118 36L118 41Q118 45 114 45L9 45Q5 45 5 40Z" fill="${col}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
+  <path d="M39 24Q48 14 63 13L82 13Q93 14 99 24Z" fill="#1c2a3a"/>
+  <path d="M7 33L117 33" stroke="rgba(0,0,0,.18)" stroke-width="1"/>
+  <rect x="104" y="28" width="12" height="2.6" rx="1.3" fill="#fff"/><rect x="5" y="29" width="7" height="2.6" rx="1.3" fill="#ff3b4e"/>
+  <rect x="52" y="30" width="7" height="1.6" rx=".8" fill="rgba(0,0,0,.35)"/><rect x="78" y="30" width="7" height="1.6" rx=".8" fill="rgba(0,0,0,.35)"/>
+  
+  <circle cx="30" cy="45" r="9.5" fill="#1b1f27"/><circle cx="30" cy="45" r="4.6" fill="#c9d1dc"/><circle cx="95" cy="45" r="9.5" fill="#1b1f27"/><circle cx="95" cy="45" r="4.6" fill="#c9d1dc"/></svg>`}
+const carHtml=(av,key,cc)=>cc>=0&&cc<CAR_N?`<span class="car veh" style="background-position:${(cc%15)/14*100}% ${Math.floor(cc/15)/9*100}%"></span>`
+  :`<span class="car">${carSvg(cc===CAR_S05?"#e9eef5":carCol(key))}<span class="car-av">${cc!==CAR_S05&&avOk(av)?avPic(av):""}</span></span>`;
+
+function raceMode(){const race=$("lvMode").value==="race",src=$("lvSrc");
+  $("lvQnF").hidden=!race;$("lvTF").hidden=race;$("lvOpen").textContent=race?"เปิดห้องแข่งรถ":"เปิดห้อง Live";
+  $("lvRule").textContent=race?"แข่งรถ: ทุกคนได้คำถามเดียวกันพร้อมกัน สุ่มจากชุดที่เลือก ข้อละ 15 วินาที ตอบถูกเดินหน้า 1 ช่อง ตอบผิดหรือตอบไม่ทันถอย 1 ช่อง ถึงช่อง 20 ก่อนชนะ · ถูก +10 แต้ม บวกโบนัสตามวินาทีที่เหลือ (ใช้เฉพาะข้อที่มีคำตอบเดียว)":"คะแนน: ตอบถูกได้สูงสุด 1,000 คะแนน ยิ่งตอบเร็วยิ่งได้มาก (ตอบตอนหมดเวลาพอดีได้ 500)";
+  const all=src.querySelector('option[value="allcustom"]'),n=BANK.sets.reduce((a,x)=>a+(x.qs||[]).length,0);
+  if(race&&!all&&n){src.insertAdjacentHTML("afterbegin",`<option value="allcustom">🎲 สุ่มจากทุกชุดที่ออกเอง (${n} ข้อ)</option>`)}
+  if(!race&&all){if(src.value==="allcustom")src.selectedIndex=1;all.remove()}netTitle()}
+async function raceOpen(gameId,title,qs){
+  const one=qs.filter(q=>!q.m).map(q=>({q:q.q,img:q.img||null,o:q.opts.map(o=>o.t),ok:q.opts.map(o=>o.ok),e:q.e||""})).filter(q=>q.ok.includes(true)&&q.o.length>1);
+  if(!one.length){$("lvMsg").textContent="ชุดนี้ไม่มีข้อที่มีคำตอบเดียว ใช้แข่งรถไม่ได้";return}
+  // the race needs more questions than boxes: a small set is used again in a new order (answers reshuffled)
+  const qn=+$("lvQn").value||30,list=[];while(list.length<qn)shuffle(one.slice()).forEach(q=>{if(list.length>=qn)return;const k=shuffle([...q.o.keys()]);list.push({q:q.q,img:q.img,o:k.map(i=>q.o[i]),c:k.findIndex(i=>q.ok[i]),e:q.e})});
+  $("lvOpen").disabled=true;$("lvMsg").textContent="กำลังเปิดห้อง…";
+  try{await CAP.db.doc("live/state").set({gameId,mode:"race",status:"lobby",title,goal:20,T:15,qn,idx:-1,phase:"q",qAt:0,el:0,paused:0,qs:list})}
+  catch(e){$("lvOpen").disabled=false;$("lvMsg").textContent="เปิดห้องไม่สำเร็จ ("+(e&&e.code||"error")+") ลองอีกครั้ง"}}
+let raceBusy=false;
+const raceW=async p=>{if(raceBusy)return;raceBusy=true;try{await hostWrite(p)}finally{raceBusy=false}};
+const raceGo=i=>raceW({status:"race",idx:i,phase:"q",qAt:Date.now(),el:0,paused:0});
+function raceStart(){return raceGo(0)}
+function racePause(){if(!LIVE||LIVE.status!=="race")return;if(LIVE.paused)raceW({paused:0,qAt:Date.now()-(LIVE.el||0),revAt:LIVE.phase==="rev"?Date.now():LIVE.revAt||0});else raceW({paused:1,el:Date.now()-LIVE.qAt})}
+function raceNext(){if(!LIVE||LIVE.status!=="race")return;if(LIVE.phase==="q")raceW({phase:"rev",revAt:Date.now(),paused:0});else raceAdvance()}
+function raceAdvance(){const i=LIVE.idx+1;if(i>=LIVE.qn)raceEnd();else raceGo(i)}
+const mmss=t=>{t=Math.max(0,Math.ceil(t));return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+// box, points and counts from one player's answers {question:[option,ms]}, up to question `upto`;
+// the current question counts only once answered, or once its answer is shown (then no answer = too late)
+function raceCalc(a,upto,shown){const goal=LIVE.goal||20,T=(LIVE.T||15)*1000;let pos=0,s=0,c=0,w=0,fin=-1;a=a&&typeof a==="object"?a:{};
+  for(let i=0;i<=upto&&i<LIVE.qs.length;i++){const x=a[i];if(i===upto&&!shown&&!Array.isArray(x))break;if(fin>=0)break;
+    if(Array.isArray(x)&&x[0]===LIVE.qs[i].c){pos++;c++;s+=10+Math.max(0,Math.ceil((T-(+x[1]||0))/1000));if(pos>=goal)fin=i}else{pos=Math.max(0,pos-1);w++}}
+  return {pos,s,c,w,fin}}
+const raceShown=()=>LIVE.status==="end"||LIVE.phase==="rev";
+function raceRows(){if(!LIVE||LIVE.mode!=="race")return [];const rows=[];
+  PEERS.forEach(p=>{const pr=p.presence||{};if(pr.g!==LIVE.gameId||!pr.n)return;const a=pr.ra&&typeof pr.ra==="object"?pr.ra:{},r=raceCalc(a,LIVE.idx,raceShown());
+    rows.push(Object.assign(r,{key:String(pr.pid||p.peer),name:String(pr.n).slice(0,24),av:avOk(pr.av)?pr.av:avAuto(pr.n),cc:pr.cc,off:!!pr.off,answered:Array.isArray(a[LIVE.idx])}))});
+  return rows.sort((x,y)=>((y.fin>=0)-(x.fin>=0))||(x.fin>=0&&y.fin>=0?x.fin-y.fin:0)||y.pos-x.pos||y.s-x.s||x.name.localeCompare(y.name))}
+async function raceEnd(){if(!LIVE||LIVE.status!=="race")return;const rows=raceRows(),ranks={};rows.forEach((r,i)=>ranks[r.key]=[i+1,r.pos,r.fin>=0?1:0,r.s]);
+  await raceW({status:"end",total:rows.length,ranks,final:rows.slice(0,10).map(r=>({n:r.name,av:r.av,p:r.pos,f:r.fin>=0?1:0,s:r.s,k:r.key}))})}
+const finRows=()=>(LIVE.final||[]).map(r=>({name:r.n,av:r.av,score:r.p,label:r.f?"🏁 "+r.p:r.p+"/"+(LIVE.goal||20)}));
+const nextList=(rows,from)=>rows.length>from?`<h3 class="rnext-h">อันดับ ${from+1}–${Math.min(rows.length,10)}</h3><ol class="rnext">${rows.slice(from,10).map((r,i)=>`<li><b>${from+i+1}</b><span>${esc(r.name)}</span></li>`).join("")}</ol>`:"";
+const raceQLeftHost=()=>LIVE.paused?LIVE.T-(LIVE.el||0)/1000:LIVE.T-(Date.now()-LIVE.qAt)/1000;
+const RH_CELLS=g=>Array.from({length:g},(_,i)=>`<i>${i+1}</i>`).join("");
+Object.assign(SKEL,{
+  "h-race":()=>`<div class="rh-wrap">
+    <div class="rh-top"><div class="rh-brand"><b>Lean <span>Quest</span> 🏁</b><i>CPS Lean Live Quiz</i></div><p class="rh-slogan">การแข่งขันตอบคำถาม Lean<br><b>ลุ้นเข้าเส้นชัย!</b></p></div>
+    <div class="rh-grid"><div class="rh-main">
+      <section class="rh-panel"><h3 class="rh-tag"><span class="rh-live" aria-hidden="true"></span>ภาพรวมการแข่งขัน (Real-time)</h3>
+        <div class="rh-road"><span class="rh-gate s">START</span><span class="rh-gate f">FINISH</span><div class="rh-cars" id="rhCars"></div><div class="rh-cells" id="rhCells">${RH_CELLS(LIVE.goal)}</div></div></section>
+      <div class="rh-stats"><div><span aria-hidden="true">👥</span><small>ผู้เข้าแข่งขัน</small><b id="rhN">0 คน</b></div><div><span aria-hidden="true">🎯</span><small>จำนวนข้อ</small><b>${LIVE.qn} ข้อ</b></div><div><span aria-hidden="true">⏱</span><small>เวลาต่อข้อ</small><b>${LIVE.T} วินาที</b></div><div><span aria-hidden="true">🏁</span><small>สถานะ</small><b id="rhSt">กำลังแข่งขัน</b></div></div>
+      <div class="rh-q"><div class="rh-qn"><small>ข้อที่</small><b id="rhQn"></b></div><div class="rh-qt"><span class="rh-tag sm">คำถามปัจจุบัน</span><p id="rhQ"></p><p class="rh-ans" id="rhAns" hidden></p></div><div class="rh-clock" id="rhClock"><small>เหลือเวลา</small><b id="rhT">00:15</b></div></div>
+      <div class="rh-btns"><button type="button" class="pause" id="rhPause">⏸ พักเกม <small>(Pause)</small></button><button type="button" id="rhNext">⏩ ข้อต่อไป <small>(Next)</small></button><button type="button" id="rhEnd">📊 สรุปผล <small>(Leaderboard)</small></button></div>
+    </div><aside class="rh-side">
+      <section class="rh-panel"><h3 class="rh-tag gold">👑 อันดับนำ (Top 3)</h3><div class="rh-top3" id="rhTop"></div></section>
+      <section class="rh-panel"><h3 class="rh-tag">👥 อันดับ 4 – 10</h3><ol class="rh-list" id="rhTen"></ol></section></aside></div></div>`,
+  "h-rend":()=>`<div class="card stage-end race-end"><span class="label">${esc(LIVE.title)} · แข่งรถ · จบการแข่งขัน</span><h2 class="end-h">🏁 ผลการแข่งรถ</h2>
+    <div id="lvPodium">${(LIVE.final||[]).length?podSteps(finRows().slice(0,3),finRows().length===1?[0]:finRows().length===2?[1,0]:[1,0,2],"sp"):`<p class="label">ไม่มีผู้เล่น</p>`}</div>
+    <div>${nextList(finRows(),3)}</div><p class="label">ผู้เล่นทั้งหมด ${LIVE.total||0} คน</p>
+    <div class="actions"><button class="btn go" id="lvAgain">เล่นใหม่ (เกมอื่น)</button><button class="btn ghost" id="lvClose">ปิดห้อง</button></div></div>`,
+  "p-race":()=>`<div class="rc-wrap"><div class="rc-road" id="rcRoad"></div><div class="rc-info" id="rcInfo"></div><div class="rc-qcard" id="rcQ"></div></div>`,
+  "p-rend":()=>{const m=(LIVE.ranks||{})[PID],fr=finRows();return `<div class="card race-end">${m?`<div class="rme"><b>${m[2]?"🏁 เข้าเส้นชัย!":"จบการแข่งขัน"}</b><span>คุณได้อันดับ ${m[0]} จาก ${LIVE.total} คน · ช่อง ${m[1]}/${LIVE.goal} · ${m[3]||0} แต้ม</span></div>`:`<div class="rme"><b>จบการแข่งขัน</b></div>`}
+    ${fr.length?podSteps(fr.slice(0,3),fr.length===1?[0]:fr.length===2?[1,0]:[1,0,2],""):""}${nextList(fr,3)}</div>`}
+});
+Object.assign(BIND,{
+  "h-race":()=>{$("rhPause").onclick=racePause;$("rhNext").onclick=raceNext;$("rhEnd").onclick=raceEnd;PARTY.SFX.go()},
+  "h-rend":()=>{$("lvAgain").onclick=hostClose;$("lvClose").onclick=hostClose;PARTY.SFX.fanfare();PARTY.confetti(220)},
+  "p-race":()=>{RA_G=null;raLoad();rcDraw();PARTY.SFX.go()},
+  "p-rend":()=>{const m=(LIVE.ranks||{})[PID];if(m&&m[0]<=3){PARTY.SFX.fanfare();PARTY.confetti(180)}}
+});
+let RH_Q="";
+Object.assign(UPD,{
+  "h-race":()=>{const rows=raceRows(),goal=LIVE.goal||20,top=rows.slice(0,3),q=LIVE.qs[LIVE.idx];
+    $("rhN").textContent=rows.length+" คน";$("rhSt").textContent=LIVE.paused?"พักเกม":LIVE.phase==="rev"?"เฉลย":"กำลังแข่งขัน";
+    $("rhPause").innerHTML=LIVE.paused?"▶ เล่นต่อ <small>(Resume)</small>":"⏸ พักเกม <small>(Pause)</small>";
+    const qk=LIVE.idx+":"+LIVE.phase;if(qk!==RH_Q){RH_Q=qk;$("rhQn").innerHTML=`${LIVE.idx+1}<i>/${LIVE.qn}</i>`;$("rhQ").textContent=q.q;
+      $("rhAns").hidden=LIVE.phase!=="rev";$("rhAns").textContent=LIVE.phase==="rev"?"✅ เฉลย: "+q.o[q.c]:"";if(LIVE.phase==="rev")PARTY.SFX.reveal()}
+    // cars of the top 3 on the shared road; cars on the same box stand side by side
+    const cars=$("rhCars"),keep=new Set(top.map(r=>r.key)),seen={};
+    [...cars.children].forEach(c=>{if(!keep.has(c.dataset.k))c.remove()});
+    top.forEach((r,i)=>{let c=cars.querySelector(`[data-k="${CSS.escape(r.key)}"]`);
+      if(!c){cars.insertAdjacentHTML("beforeend",`<div class="rh-car" data-k="${esc(r.key)}"><span class="rh-bub"></span>${carHtml(r.av,r.key,r.cc)}</div>`);c=cars.lastElementChild}
+      const same=seen[r.pos]=(seen[r.pos]||0)+1;c.className="rh-car r"+(i+1);c.style.setProperty("--p",r.pos);c.style.setProperty("--o",same-1);
+      c.querySelector(".rh-bub").innerHTML=`${i===0?'<em aria-hidden="true">👑</em>':""}อันดับ <b>${i+1}</b><br>ช่อง <b>${r.pos}</b>/${goal}`});
+    $("rhCells").querySelectorAll("i").forEach((c,j)=>{const k=top.findIndex(r=>r.pos===j+1);c.className=k<0?"":"c"+(k+1)});
+    setOnce("rhTop",top.map((r,i)=>`<div class="rh-t r${i+1}"><span class="rh-cup">${i+1}</span>${avPic(r.av)}<b>${esc(r.name)}</b>${carHtml(r.av,r.key,r.cc)}<span class="rh-pill">${r.fin>=0?"🏁 ":""}ช่อง <b>${r.pos}</b>/${goal}</span></div>`).join("")||`<p class="rh-empty">รอผู้เล่นตอบข้อแรก</p>`);
+    setOnce("rhTen",rows.slice(3,10).map((r,i)=>`<li><b>${i+4}</b><span>${esc(r.name)}</span></li>`).join(""))}
+});
+// ---- phone side ----
+let RA={},RA_G=null,RC_HIST=null,RC_K="",RC_AT=0;
+function raLoad(){if(RA_G===LIVE.gameId)return;RA_G=LIVE.gameId;RA=lsGet("lq-race-"+LIVE.gameId,{})||{}}
+// the phone times each question from when it heard of it (phone clocks are not in step with the host's)
+function rcClock(){const k=[LIVE.gameId,LIVE.idx,LIVE.phase,LIVE.paused,LIVE.el].join(":");if(k!==RC_K){RC_K=k;RC_AT=performance.now()}
+  return {left:LIVE.T-((LIVE.el||0)+(LIVE.paused||LIVE.phase!=="q"?0:performance.now()-RC_AT))/1000,ms:Math.round((LIVE.el||0)+performance.now()-RC_AT)}}
+function rcRank(pos){const h=RC_HIST;if(!h)return null;let ahead=0,tot=0;h.forEach((c,p)=>{tot+=c;if(p>pos)ahead+=c});return [ahead+1,Math.max(tot,ahead+1)]}
+function rcDraw(){if(!$("rcQ")||!LIVE||LIVE.status!=="race")return;raLoad();const goal=LIVE.goal||20,i=LIVE.idx,q=LIVE.qs[i],shown=LIVE.phase==="rev",me=raceCalc(RA,i,shown),x=RA[i],ck=rcClock();
+  const done=me.fin>=0&&me.fin<i||(me.fin===i&&Array.isArray(x)&&me.fin>=0&&false);
+  $("rcRoad").style.setProperty("--p",me.pos);
+  $("rcRoad").innerHTML=`<span class="rc-gate s">START</span><span class="rc-gate f">FINISH</span>
+    <div class="rc-car"><span class="rc-bub">คุณอยู่ที่<br><b>ช่อง ${me.pos} / ${goal}</b></span>${carHtml(ME.av,PID,ME.cc)}</div>
+    <div class="rc-cells">${Array.from({length:goal},(_,k)=>`<i class="${k+1===me.pos?"cur":""}">${k+1}</i>`).join("")}</div>`;
+  const r=rcRank(me.pos);
+  $("rcInfo").innerHTML=`<div class="rc-box rc-me">${avOk(ME.av)?avPic(ME.av):""}<div><small>อันดับปัจจุบัน</small><b>${r?`#${r[0]}<i> / ${r[1]}</i>`:"—"}</b></div><span class="rc-sep"></span><span class="rc-target" aria-hidden="true">🎯</span><div><small>คะแนนสะสม</small><b>${me.s}<i> แต้ม</i></b></div></div>
+    <div class="rc-box rc-rule"><span><em class="up">▲</em>ตอบถูก: เดินหน้า <b>1</b> ช่อง</span><span><em class="dn">▼</em>ตอบผิด/ไม่ทัน: ถอยหลัง <b>1</b> ช่อง</span></div>`;
+  if(me.fin>=0&&(me.fin<i||!Array.isArray(x)||shown)&&me.pos>=goal&&me.fin!==i){$("rcQ").innerHTML=`<div class="rdone"><b>🏁 เข้าเส้นชัยแล้ว!</b><span>${me.s} แต้ม · รอจนจบการแข่งขัน</span></div>`;return}
+  const ans=Array.isArray(x),ok=ans&&x[0]===q.c;
+  $("rcQ").innerHTML=`<div class="rc-qhead"><span class="rc-qn"><em aria-hidden="true">⚡</em>ข้อที่ ${i+1} / ${LIVE.qn}</span><span class="rc-qt">${LIVE.paused?"⏸ พักเกม":shown?"เฉลย":`⏱ เหลือเวลา <b id="rcQt">${Math.max(0,Math.ceil(ck.left))}</b> วินาที`}</span></div>
+    ${q.img?`<img class="qimg" src="${imgSrc(q.img)}" alt="">`:""}<p class="rc-qtext">${esc(q.q)}</p>
+    <div class="rc-opts" id="rcPick">${q.o.map((t,k)=>`<button type="button" class="${ans||shown?(k===q.c&&(ans||shown)?"ok":ans&&k===x[0]?"ng":"dim"):""}" data-k="${k}"${ans||shown||LIVE.paused?" disabled":""}><b>${KEYS[k]}</b><span>${esc(t)}</span></button>`).join("")}</div>
+    ${ans?`<div class="rfb ${ok?"ok":"ng"}">${ok?(me.pos>=goal?"🏁 เข้าเส้นชัย!":"ถูกต้อง! เดินหน้า 1 ช่อง 🚀")+` +${10+Math.max(0,Math.ceil((LIVE.T*1000-x[1])/1000))} แต้ม`:"ผิด · "+(me.pos>0||me.w>0?"ถอยหลัง 1 ช่อง":"ถอยหลัง 1 ช่อง")}</div>`:shown?`<div class="rfb ng">ตอบไม่ทัน · ถอยหลัง 1 ช่อง</div>`:""}`;
+  if(!ans&&!shown&&!LIVE.paused)$("rcPick").querySelectorAll("button").forEach(b=>b.onclick=()=>rcPick(+b.dataset.k))}
+function rcPick(k){if(!LIVE||LIVE.status!=="race"||LIVE.phase!=="q"||LIVE.paused)return;raLoad();const i=LIVE.idx;if(Array.isArray(RA[i]))return;
+  const before=raceCalc(RA,i-1,true);if(before.fin>=0)return;const ck=rcClock();if(ck.left<=0)return;
+  RA[i]=[k,Math.min(ck.ms,LIVE.T*1000)];lsSet("lq-race-"+LIVE.gameId,RA);CAP.room.presence({ra:RA}).catch(()=>{});
+  const ok=k===LIVE.qs[i].c;if(ok){PARTY.SFX.right()}else{PARTY.SFX.wrong();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+  rcDraw();if(ok&&raceCalc(RA,i,true).fin===i){PARTY.SFX.fanfare();PARTY.confetti(160)}}
+UPD["p-race"]=()=>{const k=[LIVE.idx,LIVE.phase,LIVE.paused].join(":");if(k!==UPD["p-race"].k){UPD["p-race"].k=k;rcDraw()}};
+window.LQ_gotRank=d=>{if(!Array.isArray(d))return;RC_HIST=d;if(liveView==="p-race")rcDraw()};
+// clocks; the host moves the race on by itself
+let rcCast=0;
+setInterval(()=>{if(!LIVE||LIVE.mode!=="race"||LIVE.status!=="race")return;
+  if(ROLE==="player"&&liveView==="p-race"){const el=$("rcQt");if(el){const t=Math.max(0,Math.ceil(rcClock().left));if(el.textContent!==String(t))el.textContent=t;if(t<=0&&!el.dataset.z){el.dataset.z=1}}}
+  if(ROLE!=="host"||!CAP.canEdit)return;
+  const t=raceQLeftHost(),el=$("rhT"),ck=$("rhClock");if(el){el.textContent=LIVE.phase==="rev"?"เฉลย":mmss(Math.min(LIVE.T,t));ck.style.setProperty("--f",LIVE.phase==="rev"?0:Math.max(0,Math.min(1,t/LIVE.T)));ck.classList.toggle("low",LIVE.phase==="q"&&t<=5)}
+  const rows=raceRows();
+  // every 1.5 s phones get how many cars are on each box (a few numbers), enough to show their own rank
+  if(Date.now()-rcCast>1500&&CAP.room.cast){rcCast=Date.now();const h=Array((LIVE.goal||20)+1).fill(0);rows.forEach(r=>h[r.pos]++);CAP.room.cast({t:"rk",d:h})}
+  if(LIVE.paused||raceBusy)return;
+  const racing=rows.filter(r=>!r.off&&r.fin<0);
+  if(LIVE.phase==="q"&&(t<=0||(racing.length&&racing.every(r=>r.answered))))raceW({phase:"rev",revAt:Date.now()});
+  else if(LIVE.phase==="rev"&&Date.now()-(LIVE.revAt||0)>=3000){if(rows.length&&rows.every(r=>r.off||r.fin>=0))raceEnd();else raceAdvance()}},250);
 
 // =====================================================================
 // QUESTION EDITOR
@@ -4323,11 +4645,13 @@ boot();
   // With many phones every answer changes the player list. Sending the whole list to every phone on every answer
   // grows with players x players and froze the room at about 90 players, so changes are gathered and sent at most every 0.8 s.
   let pcT=null;
-  function flushPeers(force){if(pcT){clearTimeout(pcT);pcT=null}const e=Object.entries(peersMap);buildList(e);broadcast({t:"peers",l:e});if(force)mqPeers(true)}
+  const racing=()=>{const L=store["live/state"];return !!(L&&L.mode==="race"&&L.status==="race")};
+  function flushPeers(force){if(pcT){clearTimeout(pcT);pcT=null}const e=Object.entries(peersMap);buildList(e);if(racing())return;broadcast({t:"peers",l:e});if(force)mqPeers(true)}
   function hostPeersChanged(){if(!pcT)pcT=setTimeout(flushPeers,800)}
   const room={presence:async p=>{Object.keys(p).forEach(k=>{if(p[k]===null)delete myPres[k];else myPres[k]=p[k]});
       if(isHost){peersMap[myId]=clone(myPres);hostPeersChanged()}else sendPres()},
     onPeers(cb){peerSubs.push(cb);setTimeout(()=>cb({peers:peersList,joined:[],left:[],updated:[]}),0);return()=>{}},
+    cast:m=>{if(!isHost)return;conns.forEach(c=>{try{if(c.open)c.send(m)}catch(e){}});mqPub("/l",m)},
     peers:()=>peersList,connected:()=>!!(isHost||(hostConn&&hostConn.open)||Date.now()-mqLast<16000),
     join:()=>Promise.reject({code:"not_permitted"})};
   function attach(host){
@@ -4396,14 +4720,14 @@ boot();
       cl.on("message",(tp,buf)=>{const m=jparse(buf);if(!m)return;const t=tp.slice(QT(code).length);
         if(t==="/h"){if(m.bye){mqLast=0;setCount();return}const was=linked();mqLast=Date.now();if(!was){linkUp();if(!mqState)mqPub("/p",{t:"hello",id:myUid})}return}
         if(hostConn&&hostConn.open)return;// PeerJS link is up: it already brings state and players
-        if(t==="/s"&&m.t==="state")gotState(m.d);if(t==="/l"&&m.t==="peers")buildList(m.l||[])});
+        if(t==="/s"&&m.t==="state")gotState(m.d);if(t==="/l"&&m.t==="peers")buildList(m.l||[]);if(m.t==="rk"&&window.LQ_gotRank)LQ_gotRank(m.d)});
       setInterval(()=>{if(Date.now()-mqLast<16000)sendPres();setCount()},10000);
       setInterval(()=>{if(!mqState&&Date.now()-mqLast<16000&&!(hostConn&&hostConn.open))mqPub("/p",{t:"hello",id:myUid})},3000);
       setTimeout(()=>{if(!linked())notFound()},9000)})}
   function connect(){const me=hostConn=peer.connect(PFX+code,{reliable:true});
     setTimeout(()=>{if(me!==hostConn||me.open)return;try{me.close()}catch(e){}if(!retry)retry=setInterval(()=>{if(!hostConn||!hostConn.open)connect()},3000)},10000);
     hostConn.on("open",()=>{clearInterval(retry);retry=null;linkUp()});
-    hostConn.on("data",m=>{if(!m)return;if(m.t==="state")gotState(m.d);if(m.t==="peers")buildList(m.l||[])});
+    hostConn.on("data",m=>{if(!m)return;if(m.t==="state")gotState(m.d);if(m.t==="peers")buildList(m.l||[]);if(m.t==="rk"&&window.LQ_gotRank)LQ_gotRank(m.d)});
     hostConn.on("close",()=>{setCount();if(!retry)retry=setInterval(()=>{if(!hostConn||!hostConn.open)connect()},3000)})}
   // connection screen replaces the "needs login" notice
   SKEL.na=()=>`<div class="net-start"><div class="card"><span class="label">วิทยากร · คอมที่ต่อโปรเจกเตอร์</span><h2>เปิดห้อง Live Quiz</h2><p>ได้รหัสห้อง 4 หลักและ QR ให้ผู้เรียนสแกน เปิดหน้านี้ค้างไว้ตลอดเกม</p><button class="btn go" id="netHost">เปิดห้อง →</button></div>
@@ -4412,7 +4736,8 @@ boot();
     <p class="label" id="netMsg" style="text-transform:none;letter-spacing:0"></p></div>`;
   BIND.na=()=>{$("netHost").onclick=openHost;$("netMake").onclick=()=>goTab("editor");$("netJoin").onsubmit=e=>{e.preventDefault();joinRoom($("netCode").value)};if(PENDING){const p=PENDING;PENDING=null;joinRoom(p)}};
   let PENDING=null;const m=/^#j(\d{4})$/.exec(location.hash);if(m){PENDING=m[1];setTimeout(()=>{show("scrLive");renderLive(true)},50)}
-  const hm=/^#host(?:-(g1|g2|quiz))?$/.exec(location.hash);
+  const hm=/^#host(?:-(g1|g2|quiz|race))?$/.exec(location.hash);
+  if(hm&&hm[1]==="race"){window.LQ_MODE="race";hm[1]=undefined}
   if(hm){if(hm[1])window.TR_PRESET={src:"train:"+hm[1],t:hm[1]==="quiz"?"20":"30"};setTimeout(()=>{show("scrLive");renderLive(true);openHost()},50)}
   window.LQ_openHost=()=>{if(!peer)openHost()};
   // ---- center screen room for the sim games (center screen = host) ----
