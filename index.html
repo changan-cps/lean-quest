@@ -2023,7 +2023,7 @@ UPD["p-race"]=()=>{const k=[LIVE.idx,LIVE.phase,LIVE.paused].join(":");if(k!==UP
 window.LQ_gotRank=d=>{if(!Array.isArray(d))return;RC_HIST=d;if(liveView==="p-race"&&LIVE&&LIVE.status==="race"){raLoad();rcInfo()}};
 // clocks; the host moves the race on by itself
 let rcCast=0;
-setInterval(()=>{if(!LIVE||LIVE.mode!=="race"||LIVE.status!=="race")return;
+function raceTick(){if(!LIVE||LIVE.mode!=="race"||LIVE.status!=="race")return;
   if(ROLE==="player"&&liveView==="p-race"){const el=$("rcQt");if(el){const t=Math.max(0,Math.ceil(rcClock().left));if(el.textContent!==String(t))el.textContent=t;if(t<=0&&!el.dataset.z){el.dataset.z=1}}}
   if(ROLE!=="host"||!CAP.canEdit)return;
   const t=raceQLeftHost(),el=$("rhT"),ck=$("rhClock");if(el){el.textContent=LIVE.phase==="rev"?"เฉลย":mmss(Math.min(LIVE.T,t));ck.style.setProperty("--f",LIVE.phase==="rev"?0:Math.max(0,Math.min(1,t/LIVE.T)));ck.classList.toggle("low",LIVE.phase==="q"&&t<=5)}
@@ -2033,7 +2033,9 @@ setInterval(()=>{if(!LIVE||LIVE.mode!=="race"||LIVE.status!=="race")return;
   if(LIVE.paused||raceBusy)return;
   const racing=rows.filter(r=>!r.off&&r.fin<0);
   if(LIVE.phase==="q"&&(t<=0||(racing.length&&racing.every(r=>r.answered))))raceW({phase:"rev",revAt:Date.now()});
-  else if(LIVE.phase==="rev"&&Date.now()-(LIVE.revAt||0)>=3000){if(rows.some(r=>r.fin>=0))raceEnd();else raceAdvance()}},250);
+  else if(LIVE.phase==="rev"&&Date.now()-(LIVE.revAt||0)>=3000){if(rows.some(r=>r.fin>=0))raceEnd();else raceAdvance()}}
+setInterval(raceTick,250);
+try{const w=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),500)"],{type:"text/javascript"})));w.onmessage=()=>{if(ROLE==="host"&&document.hidden)raceTick()}}catch(e){}
 
 // =====================================================================
 // QUESTION EDITOR
